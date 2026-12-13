@@ -299,15 +299,16 @@
       transition: transform .35s var(--ease);
     }
     .game:hover { transform: translateY(-3px); }
-    .game svg.pat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-    .game::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 85% 0%, rgba(255,255,255,.15), transparent 55%), linear-gradient(180deg, transparent 25%, rgba(0,0,0,.62)); }
+    .game svg.pat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; -webkit-mask-image: linear-gradient(180deg, #000 20%, rgba(0,0,0,.35) 50%, transparent 72%); mask-image: linear-gradient(180deg, #000 20%, rgba(0,0,0,.35) 50%, transparent 72%); }
+    .game::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 85% 0%, rgba(255,255,255,.15), transparent 55%), linear-gradient(180deg, transparent 30%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.55)); }
     .game .tag { position: absolute; top: 20px; left: 22px; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     .game h2 { font: 600 38px/1 var(--serif); }
-    .game p { margin-top: 8px; font-size: 15px; line-height: 1.5; opacity: .85; max-width: 34ch; }
+    .game p { margin-top: 8px; font-size: 15px; line-height: 1.5; opacity: .95; max-width: 34ch; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
     .game .go { align-self: flex-start; margin-top: 16px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #f8f0de; color: #1a1430; font-weight: 600; font-size: 14.5px; }
     @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } .game { min-height: 380px; } }
     .stage { padding-top: calc(28px + env(safe-area-inset-top)); }
     .hub-foot { text-align: center; margin-top: 28px; color: var(--on-soft); font-size: 13px; }
+    .ans-ar { font: 700 26px/1.7 var(--arabic); color: var(--ink); margin-top: 2px; text-align: left; }
   </style>
   <script src="theme.js"></script>
 </head>
@@ -459,39 +460,43 @@
     /* Family Board (working name): 4 categories x 4 questions, pass the phone */
     const BOARD = [
       {
+        category: "The Prophets",
+        questions: [
+          { points: 100, q: "His people threw him into a fire, but Allah commanded it to be \"coolness and safety\" for him.", a: "Ibrahim (AS)", source: "Al-Anbiya 21:69" },
+          { points: 200, q: "He called out from the darkness inside a great fish: \"There is no god but You, glory be to You.\"", a: "Yunus (AS)", source: "Al-Anbiya 21:87" },
+          { points: 300, q: "He lived among his people for 950 years calling them to Allah.", a: "Nuh (AS)", source: "Al-Ankabut 29:14" },
+          { points: 400, q: "On the Night Journey, the Prophet ﷺ met him in the third heaven and said he had been given half of all beauty.", a: "Yusuf (AS)", source: "Sahih Muslim 162" },
+          { points: 500, q: "He put his clothes on a stone to bathe, the stone ran off with them, and he chased it shouting \"My clothes, O stone!\"", a: "Musa (AS)", source: "Sahih al-Bukhari 278 · Sahih Muslim 339" }
+        ]
+      },
+      {
         category: "Names of Allah",
         questions: [
-          { points: 100, q: "Which Name of Allah is in the words \"Ḥasbunallāhu wa niʿma al-wakīl\"?", a: "Al-Wakīl", source: "Āl ʿImrān 3:173" },
-          { points: 200, q: "In which surah does Allah call Himself \"al-Fattāḥ al-ʿAlīm\"?", a: "Surah Sabaʾ (34:26)", source: "Sabaʾ 34:26" },
-          { points: 300, q: "Al-Jabbār comes from the same root as an Arabic phrase for doing what to a broken bone?", a: "Setting it (jabr al-kasr)", source: "al-Futūḥāt al-Rabbāniyya 2/281" },
-          { points: 400, q: "In Al-Ḥashr 59:23, which Name comes right before Al-Jabbār?", a: "Al-ʿAzīz, the Almighty", source: "Al-Ḥashr 59:23" }
+          { points: 100, q: "We say this name after every prayer: \"Allāhumma anta ___, wa minka as-salām.\"", a: "As-Salām", source: "Sahih Muslim 591" },
+          { points: 200, q: "Ibrahim said it when thrown into the fire: \"Ḥasbunallāhu wa niʿma ___.\"", a: "Al-Wakīl", source: "Sahih al-Bukhari 4563" },
+          { points: 300, q: "Paired with Al-Qayyūm in Ayat al-Kursi, this name means \"the Ever-Living who never dies.\"", a: "Al-Ḥayy", source: "Al-Baqarah 2:255" },
+          { points: 400, q: "In his poem the Nūniyya, Ibn al-Qayyim said this name includes mending the weak and every broken heart.", a: "Al-Jabbār", source: "Ibn al-Qayyim, al-Nūniyya (al-Kāfiya al-Shāfiya), lines 3326–3327" },
+          { points: 500, q: "When a man gave water to a thirsty dog, the Prophet ﷺ described Allah's response with a verb from this name, and the man was forgiven.", a: "Ash-Shakūr (فَشَكَرَ اللَّهُ لَهُ)", source: "Sahih al-Bukhari 2466 · Sahih Muslim 2244" }
         ]
       },
       {
-        category: "Prophets",
+        category: "Ahadith & Sunnah",
         questions: [
-          { points: 100, q: "Which prophet was swallowed by a great fish?", a: "Yūnus ʿalayhi as-salām", source: "As-Saffat 37:142" },
-          { points: 200, q: "Whose last words, as he was thrown into the fire, were \"Allah is sufficient for me, and He is the best Trustee\"?", a: "Ibrahim ʿalayhi as-salām", source: "Sahih al-Bukhari 4564" },
-          { points: 300, q: "What did Allah make grow over Yūnus after the fish?", a: "A gourd plant (yaqṭīn)", source: "As-Saffat 37:146" },
-          { points: 400, q: "To how many people was Yūnus sent?", a: "A hundred thousand or more", source: "As-Saffat 37:147" }
+          { points: 100, q: "Complete the first hadith in Sahih al-Bukhari: \"Actions are only judged by ___.\"", a: "Intentions (النِّيَّات)", source: "Sahih al-Bukhari 1 · Sahih Muslim 1907" },
+          { points: 200, q: "The Prophet ﷺ asked Ubayy ibn Kaʿb which verse is the greatest in the Quran, and Ubayy gave this answer.", a: "Ayat al-Kursi", source: "Sahih Muslim 810" },
+          { points: 300, q: "\"Your ___ in the face of your brother is charity.\"", a: "A smile (تَبَسُّمُكَ)", source: "Jamiʿ al-Tirmidhi 1956; graded hasan" },
+          { points: 400, q: "A man moved a thorny branch off a road, and Allah did this for him.", a: "Forgave him", source: "Sahih al-Bukhari 652 · Sahih Muslim 1914" },
+          { points: 500, q: "The Companions laughed at Ibn Masʿud's skinny shins. The Prophet ﷺ said they would be heavier on the Scale than this mountain.", a: "Mount Uhud", source: "Musnad Ahmad 3991; al-Albani: hasan sahih (al-Ṣaḥīḥa 3192)" }
         ]
       },
       {
-        category: "Companions",
+        category: "The Quran",
         questions: [
-          { points: 100, q: "Who was the first caliph after the Prophet ﷺ?", a: "Abu Bakr raḍiya Allāhu ʿanhu", source: "Historical consensus" },
-          { points: 200, q: "ʿUmar said Abu Bakr \"freed our master\". Who did he mean?", a: "Bilāl raḍiya Allāhu ʿanhu", source: "Sahih al-Bukhari 3754" },
-          { points: 300, q: "Which Companion turned down half his brother's wealth and asked, \"Is there a market?\"", a: "ʿAbd al-Raḥmān ibn ʿAwf", source: "Sahih al-Bukhari 2048" },
-          { points: 400, q: "Who was ʿAbd al-Raḥmān ibn ʿAwf's brother in Madinah?", a: "Saʿd ibn al-Rabīʿ", source: "Sahih al-Bukhari 2048" }
-        ]
-      },
-      {
-        category: "Sunnah & Seerah",
-        questions: [
-          { points: 100, q: "What do you say when entering the mosque?", a: "\"O Allah, open for me the doors of Your mercy\"", source: "Sahih Muslim 713" },
-          { points: 200, q: "And when leaving the mosque?", a: "\"O Allah, I ask You of Your bounty\"", source: "Sahih Muslim 713" },
-          { points: 300, q: "When did the Prophet ﷺ say: \"O Allah, no one can withhold what You give\"?", a: "After every obligatory prayer", source: "Sahih al-Bukhari 844" },
-          { points: 400, q: "The day after Uḥud, how many Companions went after the enemy despite their wounds?", a: "Seventy", source: "Sahih Muslim 2418" }
+          { points: 100, q: "The opening surah of the Quran, recited in every rakʿah of prayer.", a: "Surah Al-Fatiha", source: "" },
+          { points: 200, q: "Jibril came to the Prophet ﷺ in the Cave of Hira, and this was the first word revealed.", a: "\"Iqraʾ\" (Read)", source: "Sahih al-Bukhari 3 · Sahih Muslim 160" },
+          { points: 300, q: "The total number of surahs in the Quran.", a: "114", source: "" },
+          { points: 400, q: "The longest surah in the Quran, which also contains Ayat al-Kursi.", a: "Surah Al-Baqarah", source: "" },
+          { points: 500, q: "The only surah that does not begin with Bismillāh ar-Raḥmān ar-Raḥīm.", a: "Surah At-Tawbah", source: "" }
         ]
       }
     ];
@@ -566,7 +571,7 @@
             ${pat('#f2b99c', 48)}
             <span class="tag">Two teams</span>
             <h2>${BOARD_NAME}</h2>
-            <p>Sixteen questions in four categories. Pick a tile, answer, pass the phone.</p>
+            <p>Twenty questions in four categories. Pick a tile, answer, pass the phone.</p>
             <span class="go">Play</span>
           </button>
         </section>
@@ -699,7 +704,7 @@
         <div class="sheet done">
           <div class="sheet-title">That's all ${wOrder.length}</div>
           <p class="sheet-sub" style="margin-top:10px">Add up the scores on your paper. Whoever has the most wins.</p>
-          <div class="actions" style="justify-content:center"><button class="btn teal" onclick="startWho()">Play again</button></div>
+          <div class="actions" style="justify-content:center"><button class="btn ghost" onclick="renderHub()">Done</button><button class="btn teal" onclick="startWho()">Play again</button></div>
         </div></div>`;
     }
 
@@ -746,12 +751,13 @@
             <div class="sheet-title">${w}</div>
             <div class="big" style="color:var(--rose-deep)">${Math.max(...scores)}</div>
             <p class="sheet-sub">Team 1 scored ${scores[0]}, Team 2 scored ${scores[1]}</p>
-            <div class="actions" style="justify-content:center"><button class="btn rose" onclick="startBoard()">Play again</button></div>
+            <div class="actions" style="justify-content:center"><button class="btn ghost" onclick="renderHub()">Done</button><button class="btn rose" onclick="startBoard()">Play again</button></div>
           </div></div>`;
         return;
       }
       let cells = BOARD.map(c => `<div class="cat">${esc(c.category)}</div>`).join('');
-      for (let r = 0; r < 4; r++) {
+      const rows = Math.max(...BOARD.map(c => c.questions.length));
+      for (let r = 0; r < rows; r++) {
         cells += BOARD.map((c, ci) => {
           const id = ci + '-' + r, q = c.questions[r];
           return `<button class="tile ${used.has(id) ? 'used' : ''}" aria-label="${esc(c.category)}, ${q.points} points" onclick="openQ(${ci},${r})">${q.points}</button>`;
@@ -771,6 +777,14 @@
         </div></div>`;
     }
 
+    /* answer, with any Arabic in brackets set on its own line */
+    function ansHTML(a) {
+      const m = a.match(/^(.*?)\s*\(([\u0600-\u06FF\s]+)\)$/);
+      return m
+        ? `<div class="ans" style="color:var(--rose-deep)">${esc(m[1])}</div><div class="ans-ar" dir="rtl" lang="ar">${esc(m[2])}</div>`
+        : `<div class="ans" style="color:var(--rose-deep)">${esc(a)}</div>`;
+    }
+
     function openQ(ci, r, revealed = false) {
       current = { ci, r };
       const c = BOARD[ci], q = c.questions[r];
@@ -783,8 +797,8 @@
           ${revealed ? `
             <div class="reveal" style="background:rgba(232,111,138,0.1)">
               <div class="label">Answer</div>
-              <div class="ans" style="color:var(--rose-deep)">${esc(q.a)}</div>
-              <div class="src">${esc(q.source)}</div>
+              ${ansHTML(q.a)}
+              ${q.source ? `<div class="src">${esc(q.source)}</div>` : ''}
             </div>
             <p class="hint">Did ${teamName(turn)} get it right?</p>
             <div class="award">

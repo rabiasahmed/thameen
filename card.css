@@ -70,3 +70,13 @@ body::before { display: none; }
 .copy-btn { background: transparent; color: var(--ink-soft); border: 0; box-shadow: inset 0 0 0 1px var(--line); }
 .link-btn { background: var(--accent); color: var(--accent-ink); border: 0; box-shadow: none; padding: 12px 20px; }
 .card-footer { border-top-color: var(--line); }
+
+/* one steady card: same height on every page, buttons always in the same place */
+.card { overflow: clip; display: flex; flex-direction: column; min-height: calc(100vh - 108px - env(safe-area-inset-top)); min-height: calc(100dvh - 108px - env(safe-area-inset-top)); }
+.card-footer {
+  position: sticky; bottom: calc(48px + env(safe-area-inset-bottom)); z-index: 5;
+  margin: auto -12px -8px; padding: 10px 12px; border-top: 0 !important; border-radius: 22px;
+  background: var(--glass-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 -1px 0 var(--line);
+}
+body { overflow-x: clip !important; }

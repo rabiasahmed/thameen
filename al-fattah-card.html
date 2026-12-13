@@ -473,7 +473,7 @@
     <div class="card-footer">
       <button class="nav-btn" id="backBtn" onclick="go(-1)">‹ Back</button>
       <span class="tap-hint" id="hint">Tap to continue</span>
-      <button class="nav-btn" id="nextBtn" onclick="go(1)">Next ›</button>
+      <button class="nav-btn" id="nextBtn" onclick="current === slides.length - 1 ? location.href = 'index.html' : go(1)">Next ›</button>
     </div>
   </div>
 
@@ -488,7 +488,7 @@
       slides.forEach((s, i) => s.classList.toggle('active', i === current));
       progress.querySelectorAll('span').forEach((p, i) => p.classList.toggle('done', i <= current));
       document.getElementById('backBtn').disabled = current === 0;
-      document.getElementById('nextBtn').disabled = current === slides.length - 1;
+      { const nb = document.getElementById('nextBtn'), last = current === slides.length - 1; nb.disabled = false; nb.textContent = last ? 'Done' : 'Next ›'; nb.setAttribute('aria-label', last ? 'Done, back to home' : 'Next'); }
       document.getElementById('hint').textContent =
         current === slides.length - 1 ? 'The end' : 'Tap to continue';
       if (current === slides.length - 1 && window.Thameen) Thameen.markNight();
@@ -499,6 +499,7 @@
       if (next < 0 || next >= slides.length) return;
       current = next;
       render();
+      scrollTo({ top: 0, behavior: "smooth" });
     }
 
     document.addEventListener('keydown', e => {

@@ -93,13 +93,13 @@ h2 { font: 600 28px/1.1 var(--serif); color: var(--ink); }
 @media (max-width: 400px) { .door { min-height: 210px; padding: 16px; } .door h3 { font-size: 23px; } }
 
 /* names */
-.names { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px -22px -4px; padding: 0 22px 6px; scrollbar-width: none; }
-.names::-webkit-scrollbar { display: none; }
-.nm { flex: 0 0 150px; scroll-snap-align: start; border-radius: var(--r-md); padding: 16px 14px 14px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); text-align: center; transition: transform .3s var(--ease); }
+.names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.nm { display: grid; grid-template-rows: 76px auto 1fr; align-items: start; min-height: 178px; border-radius: var(--r-md); padding: 14px 10px 14px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); text-align: center; transition: transform .3s var(--ease); }
 .nm:hover { transform: translateY(-2px); }
-.nm .a { font: 700 38px/1.35 var(--arabic); color: var(--ink); }
+.nm .a { font: 700 34px/1 var(--arabic); color: var(--ink); align-self: center; padding-top: 10px; white-space: nowrap; }
 .nm .t { font: 500 italic 19px/1.2 var(--serif); color: var(--ink); }
-.nm .m { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.nm .m { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); margin-top: 4px; }
+@media (min-width: 520px) { .names { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nm .a { font-size: 29px; } }
 .nm.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
 
@@ -526,6 +526,13 @@ footer { text-align: center; padding: 34px 0 8px; color: var(--on-soft); font-si
 </script>
 
 <script>
+/* always open at the top */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+addEventListener('pageshow', () => scrollTo(0, 0));
+</script>
+
+<script>
 /* first-time welcome */
 {
   const ob = document.getElementById('ob'), slides = [...ob.querySelectorAll('.ob-slide')];
@@ -546,8 +553,8 @@ footer { text-align: center; padding: 34px 0 8px; color: var(--on-soft); font-si
     back.hidden = i === 0;
     next.textContent = i === slides.length - 1 ? 'Begin' : 'Next';
   };
-  const open = () => { ob.hidden = false; show(0); next.focus(); };
-  const close = () => { ob.hidden = true; Thameen.store.set('thameen-welcomed', true); };
+  const open = () => { ob.hidden = false; show(0); next.focus({ preventScroll: true }); };
+  const close = () => { ob.hidden = true; Thameen.store.set('thameen-welcomed', true); scrollTo(0, 0); };
   next.onclick = () => i === slides.length - 1 ? close() : show(i + 1);
   back.onclick = () => show(i - 1);
   document.getElementById('obSkip').onclick = close;
