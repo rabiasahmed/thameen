@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" data-sky="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1434">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thameen">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <title>Thameen</title>
+<meta name="claude:search" content="Thameen is a calm Ramadan companion built around one Name of Allah a day. The sky behind it follows the time of day, from dawn to night, and a quiet firefly glows brighter each night you complete a Name. From one home screen you can open today's Name, find a Name for how you feel, read five short 'Did you know?' pieces, or play family games after iftar.">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="nuggets-data.js"></script>
+<style>
+.page { max-width: 560px; margin: 0 auto; padding: 0 20px 40px; }
+
+/* top bar */
+.bar { display: flex; align-items: center; justify-content: space-between; padding: calc(22px + env(safe-area-inset-top)) 0 0; }
+.mark { display: flex; align-items: baseline; gap: 10px; }
+.mark b { font: 600 28px/1 var(--serif); letter-spacing: .01em; color: var(--on); }
+.mark span { font: 400 20px/1 var(--arabic); color: var(--on-soft); }
+.greet { font-size: 14px; color: var(--on-soft); }
+
+/* hero */
+.hero { position: relative; min-height: min(56vh, 540px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 0 28px; }
+.hero .lbl { font-size: 14px; color: var(--on-soft); margin-bottom: 6px; }
+.hero .ar {
+  font: 700 clamp(84px, 24vw, 132px)/1.25 var(--arabic); color: var(--on);
+  text-shadow: 0 0 calc(18px + 40px * var(--g, .3)) rgba(255,226,160, calc(.15 + .45 * var(--g, .3)));
+  transition: text-shadow 1s ease;
+}
+[data-sky=dawn] .hero .ar, [data-sky=day] .hero .ar { text-shadow: 0 1px 0 rgba(255,255,255,.4), 0 0 40px rgba(255,255,255,.55); }
+.hero .tr { font: 500 italic clamp(30px, 8vw, 40px)/1.1 var(--serif); margin-top: 2px; }
+.hero .mean { font-size: 16px; color: var(--on-soft); margin-top: 8px; max-width: 30ch; }
+.hero .cta { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 28px; }
+.hero .cta small { font-size: 13px; color: var(--on-soft); }
+
+/* firefly */
+.fly {
+  position: absolute; z-index: 3; pointer-events: none; top: -4%; right: -4%; width: 120px; height: 120px; display: grid; place-items: center;
+  animation: drift 14s ease-in-out infinite;
+}
+.fly .halo {
+  position: absolute; width: calc(36px + 110px * var(--g, .3)); height: calc(36px + 110px * var(--g, .3)); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,232,150, calc(.35 + .55 * var(--g, .3))) 0%, rgba(255,214,110, calc(.1 + .25 * var(--g, .3))) 38%, transparent 70%);
+  animation: breathe 3.6s ease-in-out infinite;
+}
+.fly svg { position: relative; width: 34px; height: 34px; overflow: visible; }
+.fly .wing { animation: flutter .22s ease-in-out infinite alternate; transform-origin: 17px 15px; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-18px, 14px); } 50% { transform: translate(-6px, 30px); } 75% { transform: translate(12px, 10px); } }
+@keyframes breathe { 0%, 100% { transform: scale(.92); opacity: .85; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes flutter { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
+@media (max-width: 520px) { .fly { top: 12%; right: -6%; } }
+
+/* your light */
+.light { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 30px; }
+.light p { font-size: 14px; color: var(--on-soft); text-align: center; max-width: 36ch; }
+.light p b { color: var(--on); font-weight: 600; }
+[data-sky=sunset] .light p, [data-sky=sunset] footer { text-shadow: 0 1px 14px rgba(60,20,40,.55); }
+
+/* panels */
+section.glass { padding: 24px 22px; margin-top: 14px; }
+h2 { font: 600 28px/1.1 var(--serif); color: var(--ink); }
+.sub { font-size: 14.5px; color: var(--ink-soft); margin-top: 6px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { min-height: 42px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: var(--ink); background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s ease, color .2s ease; }
+.chip:hover { box-shadow: inset 0 0 0 1px var(--ink-soft); }
+.chip[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.answer.on { grid-template-rows: 1fr; }
+.answer > div { overflow: hidden; }
+.answer .in { display: flex; align-items: center; gap: 18px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.answer .a { font: 700 46px/1.3 var(--arabic); flex: none; }
+.answer p { font-size: 15px; color: var(--ink-soft); }
+.answer p b { color: var(--ink); font-weight: 600; }
+.answer a { display: inline-block; margin-top: 8px; font-weight: 600; font-size: 15px; color: var(--ink); border-bottom: 1px solid var(--accent); }
+
+/* two doors */
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; padding: 18px; border-radius: var(--r-lg); overflow: hidden; color: #f6eedd; isolation: isolate; transition: transform .35s var(--ease); }
+.door:hover { transform: translateY(-3px); }
+.door svg.pat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.door::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, transparent 30%, rgba(0,0,0,.7) 100%); }
+.door h3 { font: 600 26px/1.05 var(--serif); }
+.door p { font-size: 13.5px; opacity: .8; margin-top: 4px; line-height: 1.45; }
+.door .count { position: absolute; top: 16px; left: 18px; font-size: 13px; font-weight: 600; opacity: .85; }
+@media (max-width: 400px) { .door { min-height: 210px; padding: 16px; } .door h3 { font-size: 23px; } }
+
+/* names */
+.names { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px -22px -4px; padding: 0 22px 6px; scrollbar-width: none; }
+.names::-webkit-scrollbar { display: none; }
+.nm { flex: 0 0 150px; scroll-snap-align: start; border-radius: var(--r-md); padding: 16px 14px 14px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); text-align: center; transition: transform .3s var(--ease); }
+.nm:hover { transform: translateY(-2px); }
+.nm .a { font: 700 38px/1.35 var(--arabic); color: var(--ink); }
+.nm .t { font: 500 italic 19px/1.2 var(--serif); color: var(--ink); }
+.nm .m { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.nm.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+
+/* hero variants */
+.hero-in { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.hero-in > * { animation: rise .9s var(--ease) both; }
+.hero-in > :nth-child(2) { animation-delay: .08s; } .hero-in > :nth-child(3) { animation-delay: .16s; } .hero-in > :nth-child(4) { animation-delay: .24s; } .hero-in > :nth-child(5) { animation-delay: .3s; }
+.feature {
+  position: relative; width: 100%; min-height: 300px; margin-top: 6px; padding: 22px 22px 24px; border-radius: 30px; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: flex-end; text-align: left; color: #f8f0de;
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); transition: transform .35s var(--ease);
+}
+.feature:hover { transform: translateY(-3px); }
+.feature svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.feature .drift { animation: drift 60s linear infinite; }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-120px, -60px); } }
+.feature::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 85% 0%, rgba(255,255,255,.16), transparent 55%), linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(0,0,0,.66)); }
+.feature .chip-k { position: absolute; top: 18px; left: 20px; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.feature .kick { font-size: 14px; opacity: .8; margin-bottom: 6px; }
+.feature .big { font: 600 clamp(32px, 8.6vw, 42px)/1.06 var(--serif); text-wrap: balance; }
+.feature .clue { font: 500 italic clamp(30px, 8vw, 40px)/1.15 var(--serif); text-wrap: balance; }
+.feature .more { font-size: 14.5px; opacity: .82; margin-top: 10px; }
+
+/* today path */
+.today-top { display: flex; align-items: baseline; justify-content: space-between; }
+.of { font-size: 13.5px; color: var(--ink-soft); }
+.path { display: grid; gap: 10px; margin-top: 18px; }
+.step { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; border-radius: 22px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); transition: transform .3s var(--ease); }
+.step:hover { transform: translateX(3px); }
+.step.now { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.thumb { flex: none; width: 64px; height: 64px; border-radius: 16px; overflow: hidden; position: relative; display: grid; place-items: center; color: #f8f0de; }
+.thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thumb b { position: relative; font: 700 22px/1 var(--arabic); }
+.step .tx { flex: 1; }
+.step .h { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15.5px; color: var(--ink); }
+.step .h em { font-style: normal; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+.step .t { font: 500 italic 17px/1.3 var(--serif); color: var(--ink-soft); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tick { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line); }
+.tick.done { background: var(--accent); box-shadow: none; color: var(--accent-ink); }
+.tick svg { width: 14px; height: 14px; }
+
+/* Ramadan strip: firefly progress and the mosaic in one */
+.strip { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; width: min(100%, 420px); }
+.strip i { aspect-ratio: 1; border-radius: 4px; background: var(--on-soft); opacity: .16; overflow: hidden; position: relative; }
+.strip i svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.strip i.p1 { opacity: .45; } .strip i.p2 { opacity: .75; } .strip i.p3 { opacity: 1; box-shadow: 0 0 10px 1px rgba(255,214,110,.55); }
+.strip i.tile { background: none; opacity: 1; }
+.strip i.cur { opacity: 1; background: transparent; box-shadow: inset 0 0 0 1.5px var(--on); }
+.strip i.cur.tile, .strip i.cur.p1, .strip i.cur.p2 { box-shadow: inset 0 0 0 1.5px var(--on); }
+
+
+/* install hint */
+.install { display: none; align-items: center; gap: 14px; padding: 16px 16px 16px 14px; margin-top: 14px; }
+.install.on { display: flex; }
+.install img { flex: none; width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 6px 16px -6px rgba(0,0,0,.5); }
+.install .tx { flex: 1; }
+.install b { display: block; font-weight: 600; font-size: 15px; color: var(--ink); }
+.install span { display: block; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.45; }
+.install .act { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.install .t-btn { min-height: 38px; padding: 0 16px; font-size: 14px; }
+.install .t-btn[hidden] { display: none; }
+.install .x { font-size: 13px; color: var(--ink-soft); padding: 4px 2px; }
+.share-ic { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; }
+
+
+/* ============ onboarding ============ */
+.ob { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; color: var(--on); overflow: hidden; }
+.ob[hidden] { display: none; }
+.ob::before { content: ''; position: absolute; inset: 0; background: var(--sky); z-index: -2; }
+[data-sky=day] .ob .ob-stars { display: none; }
+.ob .ob-stars { position: absolute; inset: 0; z-index: -1; fill: var(--star); }
+.ob .ob-stars circle { opacity: 0; animation: obStar 2.4s ease forwards, twinkle 5s ease-in-out 2.4s infinite; }
+@keyframes obStar { to { opacity: var(--o, .6); } }
+.ob-top { display: flex; justify-content: space-between; align-items: center; padding: calc(18px + env(safe-area-inset-top)) 22px 0; }
+.ob-top .ob-dots { display: flex; gap: 6px; }
+.ob-top .ob-dots i { width: 22px; height: 3px; border-radius: 3px; background: var(--on-soft); opacity: .3; transition: opacity .4s ease, background .4s ease; }
+.ob-top .ob-dots i.on { opacity: 1; background: var(--on); }
+.ob-skip { font-size: 14px; font-weight: 600; color: var(--on-soft); padding: 8px 4px; }
+.ob-track { flex: 1; position: relative; }
+.ob-slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 30px 20px; opacity: 0; pointer-events: none; transform: translateX(40px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.ob-slide.on { opacity: 1; pointer-events: auto; transform: none; }
+.ob-slide.past { transform: translateX(-40px); }
+.ob-art { position: relative; width: min(300px, 76vw); height: min(280px, 36vh); display: grid; place-items: center; margin-bottom: 26px; }
+.ob h2 { font: 600 clamp(32px, 8.5vw, 42px)/1.08 var(--serif); max-width: 13ch; text-wrap: balance; }
+.ob p.ob-body { margin-top: 14px; font-size: 16.5px; line-height: 1.6; color: var(--on-soft); max-width: 32ch; }
+.ob-slide.on .ob-in { animation: rise .9s var(--ease) both; }
+.ob-slide.on .ob-in:nth-of-type(2) { animation-delay: .12s; } .ob-slide.on .ob-in:nth-of-type(3) { animation-delay: .24s; }
+.ob-bottom { padding: 0 22px calc(26px + env(safe-area-inset-bottom)); display: flex; gap: 10px; justify-content: center; }
+.ob-bottom .t-btn { min-width: 160px; }
+.ob-back[hidden] { display: none; }
+.ob-back { color: var(--on); background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* slide 1: moon rises, word appears, firefly arrives */
+.ob-moon { position: absolute; width: 120px; top: 6%; filter: drop-shadow(0 0 40px rgba(255,232,180,.55)); }
+.ob-slide.on .ob-moon { animation: moonRise 1.8s var(--ease) both; }
+@keyframes moonRise { from { transform: translateY(60px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.ob-word { position: absolute; bottom: 4%; display: flex; flex-direction: column; align-items: center; }
+.ob-word b { font: 600 clamp(52px, 15vw, 72px)/1 var(--serif); letter-spacing: .01em; }
+.ob-word span { font: 400 30px/1.4 var(--arabic); color: var(--on-soft); }
+.ob-slide.on .ob-word b { animation: wordIn 1.4s .5s var(--ease) both; }
+.ob-slide.on .ob-word span { animation: wordIn 1.4s .8s var(--ease) both; }
+@keyframes wordIn { from { opacity: 0; letter-spacing: .25em; filter: blur(6px); } to { opacity: 1; filter: none; } }
+.ob-fly { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 18px 8px rgba(255,220,120,.55), 0 0 60px 24px rgba(255,214,110,.25); }
+.ob-slide.on .ob-fly.f1 { animation: flyIn 3.2s 1s cubic-bezier(.4,0,.2,1) both, bob 3s 4.2s ease-in-out infinite; }
+@keyframes flyIn { 0% { transform: translate(-180px, 140px) scale(.3); opacity: 0; } 20% { opacity: 1; } 55% { transform: translate(60px, -40px) scale(.8); } 100% { transform: translate(78px, 8px) scale(.55); opacity: 1; } }
+@keyframes bob { 0%, 100% { transform: translate(78px, 8px) scale(.55); } 50% { transform: translate(84px, -2px) scale(.6); } }
+
+/* slide 2: today's Name glows into focus */
+.ob-name { font: 700 clamp(96px, 28vw, 140px)/1.2 var(--arabic); text-shadow: 0 0 50px rgba(255,226,160,.5); }
+.ob-slide.on .ob-name { animation: focusIn 1.6s var(--ease) both; }
+@keyframes focusIn { from { opacity: 0; filter: blur(14px); transform: scale(1.12); } to { opacity: 1; filter: none; transform: none; } }
+.ob-ring { position: absolute; inset: 8%; border-radius: 50%; border: 1px solid var(--line); }
+.ob-slide.on .ob-ring { animation: ringOut 3s .4s ease-out infinite; }
+@keyframes ringOut { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+.ob-tr { position: absolute; bottom: 2%; font: 500 italic 26px var(--serif); color: var(--on-soft); }
+
+/* slide 3: three moments */
+.ob-moments { display: grid; gap: 10px; width: 100%; }
+.ob-mo { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); text-align: left; opacity: 0; }
+.ob-slide.on .ob-mo { animation: moIn .8s var(--ease) both; }
+.ob-slide.on .ob-mo:nth-child(2) { animation-delay: .25s; } .ob-slide.on .ob-mo:nth-child(3) { animation-delay: .5s; }
+@keyframes moIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.ob-mo .sw { flex: none; width: 52px; height: 52px; border-radius: 14px; position: relative; overflow: hidden; }
+.ob-mo .sw::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; right: 9px; top: 9px; }
+.sw.dawn { background: linear-gradient(180deg, #8e9bc9, #efc8c0 70%, #fbe5d2); } .sw.dawn::after { background: rgba(255,255,255,.85); box-shadow: 0 0 12px #fff; top: auto; bottom: -6px; right: 17px; }
+.sw.day { background: linear-gradient(180deg, #a6cde0, #f2eee3); } .sw.day::after { background: #fffaf0; box-shadow: 0 0 14px 4px rgba(255,250,235,.8); }
+.sw.night { background: linear-gradient(180deg, #050816, #231d4a); } .sw.night::after { background: transparent; box-shadow: 5px -3px 0 0 #f6ead0; }
+.ob-mo b { display: block; font-weight: 600; font-size: 15.5px; color: var(--ink); }
+.ob-mo span { display: block; font-size: 13.5px; color: var(--ink-soft); margin-top: 1px; }
+
+/* slide 3: play together */
+.ob-art.tall { height: min(360px, 45vh); width: min(320px, 82vw); }
+.ob-play { position: relative; width: 100%; height: 100%; }
+.ob-gw { position: absolute; left: 0; right: 8%; top: 0; padding: 14px 16px 12px; border-radius: 20px; text-align: left; color: #f8f0de; background: #12464a; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); overflow: hidden; isolation: isolate; opacity: 0; }
+.ob-gw::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%239be0d3' stroke-width='1'%3E%3Ccircle cx='20' cy='20' r='9'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='40' cy='0' r='9'/%3E%3Ccircle cx='0' cy='40' r='9'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E"); }
+.ob-gw .h { font: 600 20px/1 var(--serif); margin-bottom: 8px; }
+.ob-gw .cl { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.35; margin-top: 6px; opacity: 0; }
+.ob-gw .cl em { flex: none; font-style: normal; font-weight: 700; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.16); }
+.ob-gw .ans { margin-top: 9px; display: inline-block; font: 600 italic 17px var(--serif); padding: 3px 12px; border-radius: 999px; background: #f8f0de; color: #12464a; opacity: 0; }
+.ob-fb { position: absolute; right: 0; bottom: 36px; width: 62%; padding: 10px 12px; border-radius: 20px; background: #4a1d2a; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); text-align: left; color: #f8f0de; opacity: 0; }
+.ob-fb .h { font: 600 17px/1 var(--serif); margin-bottom: 8px; }
+.ob-fb .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ob-fb .g i { font: 600 10px var(--sans); font-style: normal; text-align: center; padding: 4px 0; border-radius: 6px; background: rgba(242,185,156,.18); box-shadow: inset 0 0 0 1px rgba(242,185,156,.35); opacity: 0; }
+.ob-fb .sc { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; font-weight: 600; opacity: .9; }
+.ob-slide.on .ob-gw { animation: moIn .8s var(--ease) both; }
+.ob-slide.on .ob-gw .cl { animation: rise .6s var(--ease) both; }
+.ob-slide.on .ob-gw .cl:nth-of-type(2) { animation-delay: .7s; } .ob-slide.on .ob-gw .cl:nth-of-type(3) { animation-delay: 1.4s; } .ob-slide.on .ob-gw .cl:nth-of-type(4) { animation-delay: 2.1s; }
+.ob-slide.on .ob-gw .ans { animation: pop .6s 2.9s var(--ease) both; }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.ob-slide.on .ob-fb { animation: moIn .8s 1s var(--ease) both; }
+.ob-slide.on .ob-fb .g i { animation: pop .4s var(--ease) both; animation-delay: calc(1.4s + var(--n) * .06s); }
+.ob-slide.on .ob-fb .g i.used { animation: pop .4s var(--ease) both, usedT .4s ease forwards; animation-delay: calc(1.4s + var(--n) * .06s), 3.4s; }
+@keyframes usedT { to { background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); color: rgba(248,240,222,.35); } }
+
+/* slide 5: the light grows */
+.ob-grow { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.ob-grow .halo { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, rgba(255,232,150,.9), rgba(255,214,110,.25) 45%, transparent 70%); }
+.ob-slide.on .ob-grow .halo { animation: grow 4s .3s ease-in-out both; }
+@keyframes grow { from { transform: scale(.4); opacity: .4; } to { transform: scale(3.4); opacity: 1; } }
+.ob-grow .core { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff8df; box-shadow: 0 0 14px 4px rgba(255,226,140,.8); }
+.ob-strip { position: absolute; bottom: 0; display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; width: 100%; }
+.ob-strip i { aspect-ratio: 1; border-radius: 4px; background: var(--on-soft); opacity: .15; }
+.ob-slide.on .ob-strip i { animation: light .5s ease both; animation-delay: calc(.4s + var(--n) * .11s); }
+@keyframes light { to { opacity: 1; background: #ffe39a; box-shadow: 0 0 8px 1px rgba(255,214,110,.6); } }
+[data-sky=dawn] .ob-slide.on .ob-strip i, [data-sky=day] .ob-slide.on .ob-strip i { animation-name: lightDay; }
+@keyframes lightDay { to { opacity: 1; background: var(--accent); } }
+.ob-priv { margin-top: 18px; font-size: 13px; color: var(--on-soft); display: inline-flex; align-items: center; gap: 6px; }
+.ob-priv svg { width: 14px; height: 14px; }
+.ob-replay { margin-top: 10px; font-size: 13px; color: var(--on-soft); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ob-slide { transition: none; } }
+
+/* footer */
+footer { text-align: center; padding: 34px 0 8px; color: var(--on-soft); font-size: 13px; }
+.skies { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); margin-bottom: 14px; }
+.skies button { min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: var(--ink-soft); }
+.skies button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+
+/* one entrance, once */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Welcome to Thameen" hidden>
+  <svg class="ob-stars" id="obStars" width="100%" height="100%" aria-hidden="true"></svg>
+  <div class="ob-top"><div class="ob-dots" id="obDots"></div><button class="ob-skip" id="obSkip">Skip</button></div>
+  <div class="ob-track" id="obTrack">
+    <section class="ob-slide">
+      <div class="ob-art" aria-hidden="true">
+        <svg class="ob-moon" viewBox="0 0 64 64"><defs><mask id="obCres"><rect width="64" height="64" fill="#fff"/><circle cx="43" cy="25" r="22" fill="#000"/></mask></defs><circle cx="31" cy="32" r="24" fill="#f6ead0" mask="url(#obCres)"/></svg>
+        <span class="ob-fly f1"></span>
+        <div class="ob-word"><b>Thameen</b><span lang="ar">ثمين</span></div>
+      </div>
+      <h2 class="ob-in">Something precious, every day</h2>
+      <p class="ob-body ob-in">Thameen (<span lang="ar">ثمين</span>) means precious. One Name of Allah, a few short gems from our deen, and a game with your family, every day of Ramadan.</p>
+    </section>
+    <section class="ob-slide">
+      <div class="ob-art" aria-hidden="true"><span class="ob-ring"></span><div class="ob-name" id="obName" lang="ar"></div><div class="ob-tr" id="obTr"></div></div>
+      <h2 class="ob-in">One Name of Allah a day</h2>
+      <p class="ob-body ob-in">What it means, where it appears in the Quran and Sunnah, and a dua to make it your own. Every quote shows its source.</p>
+    </section>
+    <section class="ob-slide">
+      <div class="ob-art tall" aria-hidden="true">
+        <div class="ob-play">
+          <div class="ob-gw"><div class="h">Guess Who</div>
+            <div class="cl"><em>3 pts</em>He was given half of all beauty.</div>
+            <div class="cl"><em>2 pts</em>As a boy, he dreamt of eleven stars, the sun and the moon.</div>
+            <div class="cl"><em>1 pt</em>His brothers threw him into a well.</div>
+            <div class="ans">Yusuf ʿalayhi as-salām</div>
+          </div>
+          <div class="ob-fb"><div class="h">Family Board</div><div class="g"><i style="--n:0">100</i><i style="--n:1" class="used">100</i><i style="--n:2">100</i><i style="--n:3">100</i><i style="--n:4">200</i><i style="--n:5">200</i><i style="--n:6" class="used">200</i><i style="--n:7">200</i><i style="--n:8">300</i><i style="--n:9">300</i><i style="--n:10">300</i><i style="--n:11">300</i><i style="--n:12">400</i><i style="--n:13">400</i><i style="--n:14">400</i><i style="--n:15">400</i></div><div class="sc"><span>Team 1 · 300</span><span>Team 2 · 200</span></div></div>
+        </div>
+      </div>
+      <h2 class="ob-in">After iftar, play together</h2>
+      <p class="ob-body ob-in">Guess Who and the Family Board turn the evening into a game for the whole family. One phone, quick rounds, and every answer shows where it comes from.</p>
+    </section>
+    <section class="ob-slide">
+      <div class="ob-art" aria-hidden="true">
+        <div class="ob-moments">
+          <div class="ob-mo"><span class="sw dawn"></span><div><b>Morning</b><span>Today's Name</span></div></div>
+          <div class="ob-mo"><span class="sw day"></span><div><b>Afternoon</b><span>Five short pieces to read</span></div></div>
+          <div class="ob-mo"><span class="sw night"></span><div><b>After iftar</b><span>Guess Who or the Family Board</span></div></div>
+        </div>
+      </div>
+      <h2 class="ob-in">Three small moments</h2>
+      <p class="ob-body ob-in">The sky follows your day, and the home screen puts the right moment first. Do them in any order.</p>
+    </section>
+    <section class="ob-slide">
+      <div class="ob-art" aria-hidden="true"><div class="ob-grow"><span class="halo"></span><span class="core"></span><div class="ob-strip" id="obStrip"></div></div></div>
+      <h2 class="ob-in">Your light grows</h2>
+      <p class="ob-body ob-in">Every moment you finish makes your firefly a little brighter, across all thirty days.</p>
+      <span class="ob-priv ob-in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Everything stays on your phone. No account needed.</span>
+    </section>
+  </div>
+  <div class="ob-bottom"><button class="t-btn ob-back" id="obBack" hidden>Back</button><button class="t-btn" id="obNext">Next</button></div>
+</div>
+<div class="page">
+  <header class="bar">
+    <div class="mark"><b>Thameen</b><span lang="ar">ثمين</span></div>
+    <span class="greet" id="greet"></span>
+  </header>
+
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="fly" id="fly" aria-hidden="true">
+      <span class="halo"></span>
+      <svg viewBox="0 0 34 34">
+        <ellipse class="wing" cx="12" cy="11" rx="7" ry="4.5" fill="rgba(255,255,255,.55)" transform="rotate(-28 12 11)"/>
+        <ellipse class="wing" cx="22" cy="11" rx="7" ry="4.5" fill="rgba(255,255,255,.45)" transform="rotate(28 22 11)"/>
+        <ellipse cx="17" cy="17" rx="4" ry="7" fill="#2a2238"/>
+        <ellipse cx="17" cy="22.5" rx="3.6" ry="4" fill="#fff0b0"/>
+      </svg>
+    </div>
+    <div class="hero-in" id="heroIn"></div>
+  </section>
+
+  <section class="glass today" aria-labelledby="todayH">
+    <div class="today-top"><h2 id="todayH">Today</h2><span class="of" id="of"></span></div>
+    <p class="sub">Three small moments. Do them in any order.</p>
+    <div class="path" id="path"></div>
+  </section>
+
+  <div class="light">
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <p id="lightText"></p>
+  </div>
+
+  <section class="glass" aria-labelledby="feelH">
+    <h2 id="feelH">Something heavy today?</h2>
+    <p class="sub">Pick what you're feeling. There's a Name for it.</p>
+    <div class="chips" id="chips"></div>
+    <div class="answer" id="answer" aria-live="polite"><div><div class="in" id="answerIn"></div></div></div>
+  </section>
+
+  <section class="glass" aria-labelledby="namesH">
+    <h2 id="namesH">Your Names</h2>
+    <p class="sub">Four so far. More arrive through Ramadan.</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section class="glass install" id="install" aria-label="Install Thameen">
+    <img src="icon-192.png" alt="">
+    <div class="tx"><b>Keep Thameen on your Home Screen</b><span id="installHow">It opens full screen, like an app.</span></div>
+    <div class="act"><button class="t-btn" id="installBtn" hidden>Install</button><button class="x" id="installX">Not now</button></div>
+  </section>
+
+  <footer>
+    <div class="skies" id="skies" role="group" aria-label="Sky"></div>
+    <p>Every verse, hadith and quote links to its source.</p>
+    <button class="ob-replay" id="obReplay">How Thameen works</button>
+  </footer>
+</div>
+
+<script>
+{
+  const NAMES = [
+    { id: 'wakeel', ar: 'الْوَكِيلُ', tr: 'Al-Wakeel', short: 'The Trustee & Guardian', hint: 'the One you can hand everything to', href: 'al-wakeel-card.html' },
+    { id: 'fattah', ar: 'الْفَتَّاحُ', tr: 'Al-Fattah', short: 'The Opener', hint: 'the One who opens closed doors', href: 'al-fattah-card.html' },
+    { id: 'jabbar', ar: 'الْجَبَّارُ', tr: 'Al-Jabbar', short: 'The Compeller, the Mender', hint: 'the One who mends what is broken', href: 'al-jabbar-card.html' },
+    { id: 'shakur', ar: 'الشَّكُورُ', tr: 'Ash-Shakur', short: 'The Most Appreciative', hint: 'the One who notices the smallest good deed', href: 'al-shakur-card.html' }
+  ];
+  const FEELINGS = [
+    ['Anxious', 'wakeel'], ['Overwhelmed', 'wakeel'], ['Lonely', 'wakeel'],
+    ['Stuck', 'fattah'], ['Waiting', 'fattah'], ['Wronged', 'fattah'],
+    ['Broken', 'jabbar'], ['Hurting', 'jabbar'], ['Unappreciated', 'shakur']
+  ];
+  const byId = id => NAMES.find(n => n.id === id);
+  const $ = id => document.getElementById(id);
+
+  /* today's Name */
+  const d = new Date();
+  const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  const t = NAMES[doy % NAMES.length];
+  window.__thameenToday = t;
+
+  /* tonight's teaser clue: only the hardest clue, never the answer (verbatim from games.html) */
+  const CLUES = ["He broke his people's idols.", "He called on Allah from three layers of darkness.", "His given name was ʿAbdullāh, son of ʿUthmān.", "He left his people before being commanded to.", "On the Night Journey, the Prophet ﷺ met him in the third heaven and remarked that he had been given half of all beauty."];
+  const clue = CLUES[doy % CLUES.length];
+  const first = todays[0];
+
+  const tileSvg = (kind, type, s, still, vb = '0 0 400 300') => { const [g, l] = KIND_TILE[kind], id = 'h' + (uid++);
+    return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse">${motif(type, s, l)}</pattern></defs><rect width="400" height="300" fill="${g}"/><g class="${still ? '' : 'drift'}" opacity=".6"><rect x="-200" y="-200" width="800" height="700" fill="url(#${id})"/></g></svg>`; };
+  const nugType = NUGGETS.indexOf(first) % 4;
+
+  /* which moment the sky puts first */
+  const spot = () => ({ dawn: 'name', day: 'nuggets', sunset: 'play', night: 'play' })[Thameen.sky()];
+  const MOMENTS = {
+    name: {
+      hero: () => `<p class="lbl">Today's Name</p><div class="ar" lang="ar">${t.ar}</div><div class="tr">${t.tr}</div><p class="mean">${t.short}</p>
+        <div class="cta"><a class="t-btn" href="${t.href}">Begin today's Name</a><small>About ten minutes</small></div>`,
+      step: () => ({ href: t.href, thumb: `<div class="thumb" style="background:#1d2a55">${tileSvg('fact', 0, 22, true, '0 0 64 64')}<b lang="ar">${t.ar}</b></div>`, h: "Today's Name", t: `${t.tr}, ${t.short}` })
+    },
+    nuggets: {
+      hero: () => `<p class="lbl">This afternoon</p>
+        <a class="feature" href="nuggets.html">${tileSvg(first.kind, nugType, 60)}<span class="chip-k">${KIND_LABEL[first.kind]}</span>
+          <span class="kick">Did you know?</span><span class="big">${first.title}</span><span class="more">The first of today's five</span></a>
+        <div class="cta"><a class="t-btn" href="nuggets.html">Read today's five</a><small>Five short pieces. Then it stops.</small></div>`,
+      step: () => ({ href: 'nuggets.html', thumb: `<div class="thumb">${tileSvg(first.kind, nugType, 26, true, '0 0 64 64')}</div>`, h: 'Did you know?', t: first.title })
+    },
+    play: {
+      hero: () => `<p class="lbl">Tonight, after iftar</p>
+        <a class="feature" href="games.html">${tileSvg('hadith', 1, 64)}<span class="chip-k">Guess Who</span>
+          <span class="kick">The hardest clue</span><span class="clue">“${clue}”</span><span class="more">Guess on the first clue for three points.</span></a>
+        <div class="cta"><a class="t-btn" href="games.html">Play together</a><small>Guess Who and the Family Board</small></div>`,
+      step: () => ({ href: 'games.html', thumb: `<div class="thumb">${tileSvg('hadith', 1, 26, true, '0 0 64 64')}</div>`, h: 'Play together', t: `“${clue}”` })
+    }
+  };
+  const ORDER = ['name', 'nuggets', 'play'];
+  const check = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';
+
+  function drawToday() {
+    const s = spot(), parts = Thameen.partsToday();
+    document.getElementById('heroIn').innerHTML = MOMENTS[s].hero();
+    const order = [s, ...ORDER.filter(k => k !== s)];
+    document.getElementById('path').innerHTML = order.map(k => { const m = MOMENTS[k].step(), done = parts.includes(k);
+      return `<a class="step ${k === s ? 'now' : ''}" href="${m.href}">${m.thumb}<div class="tx"><div class="h">${m.h}${k === s ? '<em>Now</em>' : ''}</div><div class="t">${m.t}</div></div><span class="tick ${done ? 'done' : ''}" aria-label="${done ? 'Done' : 'Not done yet'}">${done ? check : ''}</span></a>`; }).join('');
+    document.getElementById('of').textContent = `${parts.filter(p => ORDER.includes(p)).length} of 3 done`;
+  }
+
+  /* greeting follows the sky */
+  const greet = () => { $('greet').textContent = { dawn: 'Good morning', day: 'Assalamu alaikum', sunset: 'Good evening', night: 'Good evening' }[Thameen.sky()]; };
+  greet(); drawToday();
+
+  /* the firefly and the Ramadan strip: every part of every day adds light */
+  const days = Thameen.days(), mosaic = Thameen.store.get('thameen-mosaic') || {}, today = Thameen.dayNum();
+  if (!days[today]) days[today] = [];
+  const keys = Object.keys(days).map(Number).sort((a, b) => a - b).slice(-30);
+  document.documentElement.style.setProperty('--g', (0.22 + 0.78 * Thameen.glow()).toFixed(3));
+  $('strip').innerHTML = Array.from({ length: 30 }, (_, i) => {
+    const k = keys[i]; if (k === undefined) return '<i></i>';
+    const p = Math.min(days[k].length, 3), m = mosaic[k];
+    const cls = [p ? 'p' + p : '', k === today ? 'cur' : '', m ? 'tile' : ''].join(' ');
+    return `<i class="${cls}">${m ? `<svg viewBox="0 0 20 20"><rect width="20" height="20" fill="${KIND_TILE[m[0]][0]}"/>${motif(0, 20, KIND_TILE[m[0]][1]).replace('stroke-width="1.2"', 'stroke-width="1"')}</svg>` : ''}</i>`;
+  }).join('');
+  const full = keys.filter(k => days[k].length >= 3).length, partsNow = days[today].length;
+  $('lightText').innerHTML = partsNow === 3
+    ? `<b>Today is complete.</b> Your firefly is a little brighter tonight.`
+    : `<b>Your Ramadan, day by day.</b> Each moment you finish adds light to your firefly${full ? `. ${full} full day${full > 1 ? 's' : ''} so far.` : ', and each day of five pieces adds a tile.'}`;
+
+  /* feelings */
+  const chips = $('chips');
+  chips.innerHTML = FEELINGS.map(([f], i) => `<button class="chip" data-i="${i}" aria-pressed="false">${f}</button>`).join('');
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', on && c === b));
+    const [f, to] = FEELINGS[+b.dataset.i], n = byId(to);
+    if (on) $('answerIn').innerHTML = `<span class="a" lang="ar">${n.ar}</span><div><p>Feeling ${f.toLowerCase()}? Sit with <b>${n.tr}</b>, ${n.hint}.</p><a href="${n.href}">Open ${n.tr}</a></div>`;
+    $('answer').classList.toggle('on', on);
+  });
+
+  /* names */
+  $('names').innerHTML = NAMES.map(n =>
+    `<a class="nm ${n.id === t.id ? 'today' : ''}" href="${n.href}"><div class="a" lang="ar">${n.ar}</div><div class="t">${n.tr}</div><div class="m">${n.id === t.id ? "Today's Name" : n.short}</div></a>`).join('');
+
+  /* sky picker */
+  const skies = $('skies');
+  const drawSkies = () => {
+    const m = Thameen.skyMode();
+    skies.innerHTML = [['auto', 'Auto'], ['dawn', 'Dawn'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']]
+      .map(([k, l]) => `<button data-k="${k}" aria-pressed="${m === k}">${l}</button>`).join('');
+  };
+  drawSkies();
+  skies.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Thameen.setSky(b.dataset.k); drawSkies(); greet(); drawToday(); } });
+
+  /* add to Home Screen */
+  {
+    const box = $('install'), how = $('installHow'), btn = $('installBtn');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const dismissed = Thameen.store.get('thameen-install-hidden');
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const show = () => { if (!standalone && !dismissed) box.classList.add('on'); };
+    if (ios) {
+      how.innerHTML = 'Tap <svg class="share-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 10V1.5M5 4.5l3-3 3 3"/><path d="M5 7H3.5v7.5h9V7H11"/></svg> Share, then <b style="display:inline">Add to Home Screen</b>.';
+      show();
+    } else if (/android/i.test(navigator.userAgent)) {
+      how.textContent = 'Open your browser menu and choose Add to Home Screen.';
+      show();
+    }
+    let deferred;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; how.textContent = 'It opens full screen, like an app.'; show(); });
+    btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; box.classList.remove('on'); });
+    $('installX').addEventListener('click', () => { Thameen.store.set('thameen-install-hidden', true); box.classList.remove('on'); });
+  }
+}
+</script>
+
+<script>
+/* first-time welcome */
+{
+  const ob = document.getElementById('ob'), slides = [...ob.querySelectorAll('.ob-slide')];
+  const dots = document.getElementById('obDots'), next = document.getElementById('obNext'), back = document.getElementById('obBack');
+  const t = window.__thameenToday;
+  document.getElementById('obName').textContent = t.ar;
+  document.getElementById('obTr').textContent = t.tr;
+  document.getElementById('obStrip').innerHTML = Array.from({ length: 30 }, (_, i) => `<i style="--n:${i}"></i>`).join('');
+  let seed = 3, r = () => (seed = seed * 16807 % 2147483647) / 2147483647, st = '';
+  for (let i = 0; i < 90; i++) st += `<circle cx="${(r() * 100).toFixed(1)}%" cy="${(r() * 70).toFixed(1)}%" r="${(r() * 1.1 + .3).toFixed(2)}" style="--o:${(r() * .6 + .2).toFixed(2)};animation-delay:${(r() * 1.6).toFixed(2)}s, ${(2.4 + r() * 4).toFixed(2)}s"/>`;
+  document.getElementById('obStars').innerHTML = st;
+  dots.innerHTML = slides.map(() => '<i></i>').join('');
+  let i = 0;
+  const show = n => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); s.setAttribute('aria-hidden', k !== i); });
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
+    back.hidden = i === 0;
+    next.textContent = i === slides.length - 1 ? 'Begin' : 'Next';
+  };
+  const open = () => { ob.hidden = false; show(0); next.focus(); };
+  const close = () => { ob.hidden = true; Thameen.store.set('thameen-welcomed', true); };
+  next.onclick = () => i === slides.length - 1 ? close() : show(i + 1);
+  back.onclick = () => show(i - 1);
+  document.getElementById('obSkip').onclick = close;
+  document.getElementById('obReplay').onclick = open;
+  let x0 = null;
+  ob.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  ob.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) dx < 0 ? (i < slides.length - 1 && show(i + 1)) : show(i - 1); x0 = null; });
+  document.addEventListener('keydown', e => { if (ob.hidden) return; if (e.key === 'ArrowRight') next.click(); if (e.key === 'ArrowLeft' && i) show(i - 1); if (e.key === 'Escape') close(); });
+  if (!Thameen.store.get('thameen-welcomed')) open();
+}
+</script>
+</body>
+</html>

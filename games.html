@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" data-sky="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1434">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thameen">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <title>Thameen · Play together</title>
+  <meta name="claude:search" content="Thameen family games for after iftar: Guess Who, a clue game scored on paper, and the Family Board, a team quiz. Every answer shows its source.">
+  <style>
+    :root {
+      --dusk: #1c1640;
+      --plum: #3b2156;
+      --horizon: #f2a65a;
+      --brass: #e9b764;
+      --brass-deep: #b8873a;
+      --teal: #3fb8a6;
+      --teal-deep: #1f7f72;
+      --rose: #e86f8a;
+      --rose-deep: #b9465f;
+      --parchment: #fbf3e2;
+      --ink: #2a1f3d;
+      --ink-soft: #6b5d7d;
+      --good: #2f9e6e;
+      --bad: #c4485f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    html { background: var(--plum); }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(120% 60% at 50% 115%, rgba(242,166,90,0.55) 0%, rgba(242,166,90,0.12) 35%, transparent 60%),
+        linear-gradient(180deg, #120e2e 0%, var(--dusk) 35%, var(--plum) 100%);
+    }
+    body.in-game .moon { opacity: 0; }
+    /* star field */
+    .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .sky svg { width: 100%; height: 100%; }
+    .moon { position: fixed; top: 6vh; right: 8vw; width: 64px; height: 64px; pointer-events: none; z-index: 0; opacity: .95; transition: opacity .3s ease; }
+
+    .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 20px 64px; }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 10px; }
+
+    /* ---------- Hub ---------- */
+    .hub-head { text-align: center; padding: 56px 0 8px; }
+    .hub-head h1 {
+      font-family: 'Reem Kufi', sans-serif; font-weight: 700;
+      font-size: clamp(34px, 6vw, 56px); line-height: 1.05; letter-spacing: 0.5px;
+      color: var(--parchment);
+      text-shadow: 0 0 28px rgba(242,166,90,0.35);
+    }
+    .hub-head p { margin: 14px auto 0; max-width: 34ch; color: rgba(251,243,226,0.72); font-size: 16px; line-height: 1.55; }
+
+    .lanterns { display: flex; justify-content: center; gap: clamp(12px, 8vw, 110px); margin-top: 8px; }
+    .lantern-game { display: flex; flex-direction: column; align-items: center; text-align: center; width: min(260px, 45vw); }
+    .lantern-btn {
+      background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+      transform-origin: 50% 0; animation: sway 6s ease-in-out infinite;
+    }
+    .lantern-game:nth-child(2) .lantern-btn { animation-delay: -3s; }
+    @keyframes sway { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+    .chain { width: 2px; background: linear-gradient(var(--brass-deep), var(--brass)); }
+    .lantern-svg { width: 150px; height: auto; filter: drop-shadow(0 0 22px var(--glow)) drop-shadow(0 10px 18px rgba(0,0,0,0.35)); transition: filter .35s ease; }
+    .lantern-btn .flame { transition: opacity .35s ease; }
+    .lantern-btn:hover .lantern-svg, .lantern-btn:focus-visible .lantern-svg { filter: drop-shadow(0 0 40px var(--glow)) drop-shadow(0 10px 18px rgba(0,0,0,0.35)); }
+    .lantern-btn.lit .lantern-svg { filter: drop-shadow(0 0 70px var(--glow)) drop-shadow(0 0 30px #fff3c4); }
+    .lantern-btn.lit .flame { opacity: 1 !important; }
+
+    .lantern-game h2 { font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 30px; margin-top: 18px; color: var(--parchment); }
+    .lantern-game p { color: rgba(251,243,226,0.72); font-size: 14.5px; line-height: 1.55; margin-top: 8px; min-height: 4.6em; }
+    .who { color: var(--teal); }
+    .board-c { color: var(--rose); }
+    .pill { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+    .pill.teal { background: rgba(63,184,166,0.16); color: #8fe3d6; }
+    .pill.rose { background: rgba(232,111,138,0.16); color: #f6a9ba; }
+
+    /* chunky buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; cursor: pointer; font-weight: 700; font-size: 15px;
+      padding: 13px 22px; border-radius: 14px;
+      background: var(--brass); color: var(--ink);
+      box-shadow: 0 4px 0 var(--brass-deep);
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brass-deep); }
+    .btn.teal { background: var(--teal); color: #08241f; box-shadow: 0 4px 0 var(--teal-deep); }
+    .btn.teal:active { box-shadow: 0 1px 0 var(--teal-deep); }
+    .btn.rose { background: var(--rose); color: #2c0a14; box-shadow: 0 4px 0 var(--rose-deep); }
+    .btn.rose:active { box-shadow: 0 1px 0 var(--rose-deep); }
+    .btn.ghost { background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 2px #e3d6bb; }
+    .btn.ghost:active { transform: translateY(1px); }
+    .btn[disabled] { opacity: .45; pointer-events: none; }
+    .lantern-game .btn { margin-top: 16px; }
+
+    .hub-foot { text-align: center; margin-top: 56px; color: rgba(251,243,226,0.55); font-size: 13px; }
+
+    /* ---------- Game screens (parchment) ---------- */
+    .stage { max-width: 560px; margin: 0 auto; padding-top: 28px; }
+    .back { background: none; border: none; color: rgba(251,243,226,0.75); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 0; margin-bottom: 12px; }
+    .back:hover { color: var(--brass); }
+    .sheet {
+      background: var(--parchment); color: var(--ink);
+      border-radius: 28px; padding: 26px 24px 24px;
+      box-shadow: 0 24px 60px -20px rgba(0,0,0,0.6), 0 0 0 6px rgba(233,183,100,0.18);
+      position: relative;
+    }
+    .sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .sheet-title { font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1; }
+    .sheet-sub { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+    .medal {
+      flex: none; width: 58px; height: 58px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 22px;
+      color: #08241f; background: var(--teal); box-shadow: 0 4px 0 var(--teal-deep), inset 0 0 0 3px rgba(255,255,255,0.35);
+    }
+    .medal.rose { background: var(--rose); color: #2c0a14; box-shadow: 0 4px 0 var(--rose-deep), inset 0 0 0 3px rgba(255,255,255,0.35); }
+
+    /* Who Am I? */
+    .clues { display: flex; flex-direction: column; gap: 10px; }
+    .clue {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: #fff; border-radius: 16px; padding: 13px 15px;
+      box-shadow: 0 2px 0 #eadfc6; font-size: 15px; line-height: 1.5;
+    }
+    .clue.new { animation: drop .35s ease both; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .clue .n {
+      flex: none; width: 26px; height: 26px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700;
+      background: rgba(63,184,166,0.16); color: var(--teal-deep);
+    }
+    .hint { font-size: 13.5px; color: var(--ink-soft); margin: 18px 0 10px; }
+    .hint strong { color: var(--ink); }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opt {
+      background: #fff; color: var(--ink); border: 2px solid #eadfc6; border-radius: 14px;
+      padding: 14px 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 3px 0 #eadfc6; transition: transform .08s ease;
+    }
+    .opt:hover { border-color: var(--teal); }
+    .opt:active { transform: translateY(2px); box-shadow: 0 1px 0 #eadfc6; }
+    .opt.wrong { border-color: var(--bad); color: var(--bad); background: #fff4f4; pointer-events: none; box-shadow: none; }
+    .opt.right { border-color: var(--good); color: #fff; background: var(--good); box-shadow: 0 3px 0 #1f6e4b; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
+
+    .reveal { margin-top: 18px; padding: 18px; border-radius: 18px; background: rgba(63,184,166,0.1); }
+    .reveal .label { font-size: 13px; color: var(--ink-soft); }
+    .reveal .ans { font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 28px; color: var(--teal-deep); line-height: 1.15; margin-top: 2px; }
+    .reveal .src { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; line-height: 1.5; }
+    .related { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--brass-deep); background: rgba(233,183,100,0.2); padding: 4px 10px; border-radius: 999px; }
+
+    /* Who Am I? buzzer */
+    .howto { padding-left: 20px; display: grid; gap: 12px; font-size: 15px; line-height: 1.5; }
+    .howto strong { color: var(--ink); }
+    .howto .pts { list-style: disc; padding-left: 20px; margin-top: 6px; display: grid; gap: 2px; }
+    .ready { font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 20px; margin-top: 20px; color: var(--ink); }
+    .team.out { opacity: .5; }
+    .earlier { margin-bottom: 14px; display: grid; gap: 6px; }
+    .earlier p { font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
+    .earlier span { font-weight: 700; margin-right: 6px; }
+    .level { display: inline-block; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .level.lv0 { background: rgba(185,70,95,0.14); color: var(--rose-deep); }
+    .level.lv1 { background: rgba(233,183,100,0.25); color: var(--brass-deep); }
+    .level.lv2 { background: rgba(63,184,166,0.16); color: var(--teal-deep); }
+    .big-clue { font-family: 'Reem Kufi', sans-serif; font-weight: 600; font-size: clamp(24px, 5vw, 30px); line-height: 1.3; color: var(--ink); margin-bottom: 22px; }
+    .buzz-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn.buzz { font-size: 18px; padding: 16px; }
+    .sources { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
+    .sources summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .sources p { margin-top: 8px; line-height: 1.45; }
+    /* Family Board */
+    .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .team { border-radius: 16px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .team.t1 { background: rgba(63,184,166,0.14); }
+    .team.t2 { background: rgba(232,111,138,0.14); }
+    .team .tn { font-weight: 700; font-size: 14px; }
+    .team.t1 .tn { color: var(--teal-deep); }
+    .team.t2 .tn { color: var(--rose-deep); }
+    .team { border: 2px solid transparent; transition: border-color .2s ease; }
+    .team.t1.active { border-color: var(--teal); }
+    .team.t2.active { border-color: var(--rose); }
+    .team .turn { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); margin-top: 1px; }
+    .ts.bump { animation: bump .5s ease; }
+    @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+    .team .ts { font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 26px; }
+    .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cat { font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.25; min-height: 36px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+    .tile {
+      aspect-ratio: 1 / 0.9; border: none; border-radius: 14px; cursor: pointer;
+      font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: clamp(16px, 4vw, 22px);
+      color: #fff7e2;
+      background: linear-gradient(160deg, #4a2d6b, #2c1d4d);
+      box-shadow: 0 4px 0 #1b1233, inset 0 0 0 2px rgba(233,183,100,0.45);
+      transition: transform .08s ease;
+    }
+    .tile:hover { box-shadow: 0 4px 0 #1b1233, inset 0 0 0 2px var(--brass), 0 0 18px rgba(233,183,100,0.45); }
+    .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #1b1233, inset 0 0 0 2px var(--brass); }
+    .tile.used { background: #efe4cc; color: transparent; box-shadow: none; pointer-events: none; }
+
+    .q-meta { font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }
+    .q-text { font-family: 'Reem Kufi', sans-serif; font-weight: 600; font-size: clamp(24px, 4.6vw, 32px); line-height: 1.25; margin: 10px 0 6px; color: var(--ink); }
+    .award { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .award .btn { flex: 1; min-width: 120px; }
+
+    .done { text-align: center; padding: 18px 6px 8px; }
+    .done .big { font-family: 'Reem Kufi', sans-serif; font-weight: 700; font-size: 64px; color: var(--teal-deep); line-height: 1; margin: 10px 0; }
+
+    @media (max-width: 520px) {
+      .moon { top: 14px; right: 14px; width: 40px; height: 40px; }
+      .hub-head { padding-top: 64px; }
+      .lantern-svg { width: 92px; }
+      .lantern-game h2 { font-size: 22px; margin-top: 12px; }
+      .lantern-game p { font-size: 13px; min-height: 6.2em; }
+      .lantern-game .btn { padding: 11px 14px; font-size: 13.5px; }
+      .sheet { padding: 22px 18px 20px; border-radius: 24px; }
+      .options { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* ---------- Thameen visual layer ---------- */
+    html[data-sky] {
+      --parchment: var(--ink); --ink-soft: var(--ink-soft);
+      --brass: var(--accent); --brass-deep: var(--accent);
+      --teal: #5fb8aa; --teal-deep: #4aa596; --rose: #d98a9e; --rose-deep: #c77489;
+      --good: #4aa596; --bad: #d5718a;
+    }
+    html[data-sky=dawn], html[data-sky=day] { --teal-deep: #1c6563; --rose-deep: #9a3f5a; }
+    .bg, .sky, .moon { display: none !important; }
+    body { font-family: var(--sans); color: var(--on); }
+    .wrap { max-width: 640px; padding: 0 16px 48px; }
+    .back { color: var(--on-soft); font: 600 14px var(--sans); }
+    .back:hover { color: var(--on); }
+    .sheet {
+      background: var(--glass-strong); color: var(--ink); border: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(26px) saturate(1.15); backdrop-filter: blur(26px) saturate(1.15);
+      box-shadow: 0 30px 70px -34px rgba(0,0,0,.55); border-radius: 30px;
+    }
+    .sheet-title, .ready, .big-clue, .q-text, .reveal .ans, .done .big, .team .ts { font-family: var(--serif) !important; }
+    .sheet-title { font-size: 32px; font-weight: 600; color: var(--ink); }
+    .big-clue { font-weight: 500; font-size: clamp(26px, 6vw, 32px); line-height: 1.3; color: var(--ink); }
+    .q-text { font-weight: 600; color: var(--ink); }
+    .reveal { background: var(--accent-soft); }
+    .reveal .ans { font-weight: 600; font-size: 34px; color: var(--ink); }
+    .ready { font-size: 24px; font-weight: 600; color: var(--ink); }
+    .howto, .howto strong, .sheet-sub, .hint, .q-meta, .sources, .reveal .label, .reveal .src, .earlier p { color: var(--ink-soft); }
+    .howto strong, .sources summary, .hint strong { color: var(--ink); }
+    .btn { border-radius: 999px; font-weight: 600; box-shadow: none !important; min-height: 48px; background: var(--accent); color: var(--accent-ink); }
+    .btn:active { transform: scale(.97); }
+    .btn.teal, .btn.rose { background: var(--accent); color: var(--accent-ink); }
+    .btn.ghost { background: var(--chip); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line) !important; }
+    .clue { background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+    .clue .n { background: var(--accent-soft); color: var(--ink); }
+    .level { background: var(--accent-soft) !important; color: var(--ink) !important; }
+    .related { background: var(--accent-soft); color: var(--ink); }
+    .medal, .medal.rose { box-shadow: inset 0 0 0 1px var(--line) !important; background: var(--accent-soft) !important; color: var(--ink) !important; font-family: var(--serif); font-weight: 600; }
+    .team { background: var(--chip) !important; }
+    .team .tn { color: var(--ink) !important; }
+    .team.t1 .ts { color: var(--teal-deep); } .team.t2 .ts { color: var(--rose-deep); }
+    .cat { color: var(--ink-soft); font-weight: 600; }
+    .tile {
+      font-family: var(--serif); font-weight: 600; font-size: clamp(20px, 5vw, 26px); color: #f6ecd6; border-radius: 16px;
+      background-color: #1d2a55;
+      background-image: linear-gradient(160deg, rgba(255,255,255,.08), transparent 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='%23e6c47a' stroke-opacity='.28' stroke-width='1'%3E%3Crect x='5.6' y='5.6' width='16.8' height='16.8'/%3E%3Crect x='5.6' y='5.6' width='16.8' height='16.8' transform='rotate(45 14 14)'/%3E%3C/g%3E%3C/svg%3E");
+      box-shadow: inset 0 0 0 1px rgba(230,196,122,.35);
+    }
+    .tile:hover { box-shadow: inset 0 0 0 1.5px #e6c47a, 0 0 24px rgba(230,196,122,.3); }
+    .tile:active { transform: scale(.96); box-shadow: inset 0 0 0 1.5px #e6c47a; }
+    .tile.used { background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); }
+    .done .big { color: var(--ink); font-weight: 600; }
+
+    /* hub */
+    .hub-top { padding: calc(74px + env(safe-area-inset-top)) 6px 22px; }
+    .hub-top h1 { font: 600 clamp(36px, 9vw, 46px)/1.02 var(--serif); color: var(--on); }
+    .hub-top p { margin-top: 10px; color: var(--on-soft); font-size: 15.5px; max-width: 36ch; }
+    .games { display: grid; gap: 14px; }
+    .game {
+      position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px;
+      padding: 22px; border-radius: 30px; overflow: hidden; isolation: isolate; color: #f8f0de; text-align: left;
+      transition: transform .35s var(--ease);
+    }
+    .game:hover { transform: translateY(-3px); }
+    .game svg.pat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .game::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 85% 0%, rgba(255,255,255,.15), transparent 55%), linear-gradient(180deg, transparent 25%, rgba(0,0,0,.62)); }
+    .game .tag { position: absolute; top: 20px; left: 22px; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .game h2 { font: 600 38px/1 var(--serif); }
+    .game p { margin-top: 8px; font-size: 15px; line-height: 1.5; opacity: .85; max-width: 34ch; }
+    .game .go { align-self: flex-start; margin-top: 16px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #f8f0de; color: #1a1430; font-weight: 600; font-size: 14.5px; }
+    @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } .game { min-height: 380px; } }
+    .stage { padding-top: calc(28px + env(safe-area-inset-top)); }
+    .hub-foot { text-align: center; margin-top: 28px; color: var(--on-soft); font-size: 13px; }
+  </style>
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true"><svg id="stars"></svg></div>
+  <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><mask id="cres"><rect width="64" height="64" fill="#fff"/><circle cx="42" cy="24" r="22" fill="#000"/></mask></defs>
+    <circle cx="30" cy="32" r="24" fill="#fbe7b8" mask="url(#cres)"/>
+  </svg>
+
+  <main class="wrap" id="view"></main>
+
+  <script>
+    /* =========================================================
+       CONTENT. Add new items here. Every item needs a source.
+       ========================================================= */
+
+    /* Guess Who (buzzer round). Each figure has one or more clue sets.
+       Each set: a hard (3 pts), medium (2 pts) and easy (1 pt) clue.
+       Sets rotate, so a figure comes back with different clues next time. */
+    const WHO_AM_I = [
+      {
+        answer: "Abu Bakr raḍiya Allāhu ʿanhu",
+        related: null,
+        sets: [
+          [
+            { clue: "His given name was ʿAbdullāh, son of ʿUthmān.", source: "Ibn al-Athīr, Usd al-Ghāba 3/309" },
+            { clue: "His title means the one who affirms the truth. He earned it by believing the Prophet ﷺ about the Night Journey.", source: "Historical report: al-Ḥākim, al-Mustadrak; Ibn Isḥāq" },
+            { clue: "His daughter ʿĀʾisha was the Prophet's ﷺ wife.", source: "Historical consensus" }
+          ],
+          [
+            { clue: "The Prophet ﷺ said that if he were to take a khalīl, a closest friend, other than Allah, he would choose this man.", source: "Sahih al-Bukhari and Sahih Muslim" },
+            { clue: "He freed Bilāl by buying him from those who were torturing him.", source: "Freeing Bilāl: Sahih al-Bukhari 3754. The purchase and torture: seerah (Ibn Isḥāq)" },
+            { clue: "He was the first caliph after the Prophet ﷺ.", source: "Historical consensus" }
+          ]
+        ]
+      },
+      {
+        answer: "Yunus ʿalayhi as-salām",
+        related: "Al-Fattah",
+        sets: [
+          [
+            { clue: "He left his people before being commanded to.", source: "Tafsir on Al-Anbiyaʾ 21:87 (al-Tafsīr al-Wasīṭ)" },
+            { clue: "He called on Allah from three layers of darkness.", source: "Al-Anbiyaʾ 21:87 and its tafsir" },
+            { clue: "A great fish swallowed him.", source: "As-Saffat 37:142" }
+          ],
+          [
+            { clue: "His people are the only ones mentioned as believing in time and being spared.", source: "Yunus 10:98" },
+            { clue: "He boarded an overloaded ship. Lots were drawn to decide who would be thrown into the sea, and his name came out.", source: "As-Saffat 37:140–141, with the tafsir (al-Tafsīr al-Qurʾānī lil-Qurʾān 9/946)" },
+            { clue: "A great fish swallowed him.", source: "As-Saffat 37:142" }
+          ]
+        ]
+      },
+      {
+        answer: "Ibrahim ʿalayhi as-salām",
+        related: "Al-Wakeel",
+        sets: [
+          [
+            { clue: "He broke his people's idols.", source: "Al-Anbiyaʾ 21:58" },
+            { clue: "His last words in his hardest moment were: \"Allah is sufficient for me, and He is the best Trustee.\"", source: "Sahih al-Bukhari 4564" },
+            { clue: "Allah made the fire cool and safe for him.", source: "Al-Anbiyaʾ 21:69" }
+          ],
+          [
+            { clue: "When all of humanity is gathered barefoot and unclothed on the Day of Resurrection, he will be the first of creation to be clothed.", source: "Sahih al-Bukhari 3349 · Sahih Muslim 2860" },
+            { clue: "Allah took him as a khalīl, a close friend.", source: "An-Nisāʾ 4:125" },
+            { clue: "He raised the foundations of the Kaʿba with his son.", source: "Al-Baqarah 2:127" }
+          ]
+        ]
+      },
+      {
+        answer: "Yusuf ʿalayhi as-salām",
+        related: "Al-Fattah",
+        sets: [
+          [
+            { clue: "On the Night Journey, the Prophet ﷺ met him in the third heaven and remarked that he had been given half of all beauty.", source: "Sahih Muslim 162" },
+            { clue: "As a young boy, he saw in a dream eleven stars, the sun and the moon prostrating to him.", source: "Yusuf 12:4" },
+            { clue: "His brothers conspired against him and threw him into the depths of a well.", source: "Yusuf 12:10, 15" }
+          ]
+        ]
+      },
+      {
+        answer: "Abu Hurayra raḍiya Allāhu ʿanhu",
+        related: null,
+        sets: [
+          [
+            { clue: "He accepted Islam in the year of Khaybar and stayed close to the Prophet ﷺ to learn from him.", source: "Ibn al-Athīr, Usd al-Ghāba 6/319" },
+            { clue: "He narrated more hadith than any other Companion.", source: "al-Nawawī reports scholarly agreement on this" },
+            { clue: "His famous kunya translates literally to \"Father of the Little Kitten.\"", source: "Ibn al-Athīr, Usd al-Ghāba 6/319" }
+          ]
+        ]
+      },
+      {
+        answer: "Maryam ʿalayhā as-salām",
+        related: null,
+        sets: [
+          [
+            { clue: "Whenever Zakariyya visited her in the prayer niche, he found provision with her.", source: "Āl ʿImrān 3:37" },
+            { clue: "A full chapter of the Quran bears her name, and she is the only woman mentioned by her personal name in the Quran.", source: "Surah Maryam (19)" },
+            { clue: "She was the mother of ʿĪsā ʿalayhi as-salām.", source: "Surah Maryam (19)" }
+          ]
+        ]
+      },
+      {
+        answer: "Umm Sulaym (al-Rumayṣāʾ) raḍiya Allāhu ʿanhā",
+        related: null,
+        sets: [
+          [
+            { clue: "When Abu Ṭalḥa proposed to her, the only dowry she asked for was that he accept Islam.", source: "Sunan al-Nasāʾī, graded sahih" },
+            { clue: "The Prophet ﷺ described entering Paradise and hearing footsteps ahead of him, which were identified as hers.", source: "Sahih Muslim 2456" }
+          ]
+        ]
+      },
+      {
+        answer: "The mother of Musa ʿalayhi as-salām",
+        related: null,
+        sets: [
+          [
+            { clue: "She was promised that Allah would return her son to her and make him one of the messengers.", source: "Al-Qaṣaṣ 28:7" },
+            { clue: "She sent her daughter to watch the baby from a distance, and through this Allah returned him to his mother so her eye would be comforted and she would know Allah's promise was true.", source: "Al-Qaṣaṣ 28:11–13" },
+            { clue: "When she feared for her baby, Allah inspired her to place him in the river.", source: "Al-Qaṣaṣ 28:7" }
+          ]
+        ]
+      },
+      {
+        answer: "Dāwūd ʿalayhi as-salām",
+        related: null,
+        sets: [
+          [
+            { clue: "The mountains and birds were made to glorify Allah with him, and iron was softened for him so he could make protective chainmail.", source: "Sabaʾ 34:10–11 · Al-Anbiyāʾ 21:79–80" },
+            { clue: "He was given the Zabūr, a scripture.", source: "An-Nisāʾ 4:163 · Al-Isrāʾ 17:55" },
+            { clue: "He killed Jālūt in the army of Ṭālūt.", source: "Al-Baqarah 2:249–251" }
+          ]
+        ]
+      },
+      {
+        answer: "Khadija raḍiya Allāhu ʿanhā",
+        related: null,
+        sets: [
+          [
+            { clue: "Jibrīl brought her greetings of peace from her Lord.", source: "Sahih al-Bukhari 3820 · Sahih Muslim 2432" },
+            { clue: "The Prophet ﷺ said she was the best woman of her time, just as Maryam ʿalayhā as-salām was the best woman of hers.", source: "Sahih al-Bukhari 3432 · Sahih Muslim 2430" },
+            { clue: "She was the first person to believe in the Prophet ﷺ and confirm his message, and she stood by him with her wealth when people withheld theirs.", source: "Sahih al-Bukhari 3818 · Sahih Muslim 2435" }
+          ]
+        ]
+      }
+    ];
+
+    /* Family Board (working name): 4 categories x 4 questions, pass the phone */
+    const BOARD = [
+      {
+        category: "Names of Allah",
+        questions: [
+          { points: 100, q: "Which Name of Allah is in the words \"Ḥasbunallāhu wa niʿma al-wakīl\"?", a: "Al-Wakīl", source: "Āl ʿImrān 3:173" },
+          { points: 200, q: "In which surah does Allah call Himself \"al-Fattāḥ al-ʿAlīm\"?", a: "Surah Sabaʾ (34:26)", source: "Sabaʾ 34:26" },
+          { points: 300, q: "Al-Jabbār comes from the same root as an Arabic phrase for doing what to a broken bone?", a: "Setting it (jabr al-kasr)", source: "al-Futūḥāt al-Rabbāniyya 2/281" },
+          { points: 400, q: "In Al-Ḥashr 59:23, which Name comes right before Al-Jabbār?", a: "Al-ʿAzīz, the Almighty", source: "Al-Ḥashr 59:23" }
+        ]
+      },
+      {
+        category: "Prophets",
+        questions: [
+          { points: 100, q: "Which prophet was swallowed by a great fish?", a: "Yūnus ʿalayhi as-salām", source: "As-Saffat 37:142" },
+          { points: 200, q: "Whose last words, as he was thrown into the fire, were \"Allah is sufficient for me, and He is the best Trustee\"?", a: "Ibrahim ʿalayhi as-salām", source: "Sahih al-Bukhari 4564" },
+          { points: 300, q: "What did Allah make grow over Yūnus after the fish?", a: "A gourd plant (yaqṭīn)", source: "As-Saffat 37:146" },
+          { points: 400, q: "To how many people was Yūnus sent?", a: "A hundred thousand or more", source: "As-Saffat 37:147" }
+        ]
+      },
+      {
+        category: "Companions",
+        questions: [
+          { points: 100, q: "Who was the first caliph after the Prophet ﷺ?", a: "Abu Bakr raḍiya Allāhu ʿanhu", source: "Historical consensus" },
+          { points: 200, q: "ʿUmar said Abu Bakr \"freed our master\". Who did he mean?", a: "Bilāl raḍiya Allāhu ʿanhu", source: "Sahih al-Bukhari 3754" },
+          { points: 300, q: "Which Companion turned down half his brother's wealth and asked, \"Is there a market?\"", a: "ʿAbd al-Raḥmān ibn ʿAwf", source: "Sahih al-Bukhari 2048" },
+          { points: 400, q: "Who was ʿAbd al-Raḥmān ibn ʿAwf's brother in Madinah?", a: "Saʿd ibn al-Rabīʿ", source: "Sahih al-Bukhari 2048" }
+        ]
+      },
+      {
+        category: "Sunnah & Seerah",
+        questions: [
+          { points: 100, q: "What do you say when entering the mosque?", a: "\"O Allah, open for me the doors of Your mercy\"", source: "Sahih Muslim 713" },
+          { points: 200, q: "And when leaving the mosque?", a: "\"O Allah, I ask You of Your bounty\"", source: "Sahih Muslim 713" },
+          { points: 300, q: "When did the Prophet ﷺ say: \"O Allah, no one can withhold what You give\"?", a: "After every obligatory prayer", source: "Sahih al-Bukhari 844" },
+          { points: 400, q: "The day after Uḥud, how many Companions went after the enemy despite their wounds?", a: "Seventy", source: "Sahih Muslim 2418" }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       APP
+       ========================================================= */
+    const view = document.getElementById('view');
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+    const short = s => s.split(' ʿalayhi')[0].split(' raḍiya')[0];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* stars */
+    (function () {
+      const svg = document.getElementById('stars');
+      let out = '';
+      for (let i = 0; i < 90; i++) {
+        const x = Math.random() * 100, y = Math.random() * 70, r = Math.random() * 1.2 + 0.3, o = Math.random() * 0.6 + 0.25;
+        out += `<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff6dc" opacity="${o}"/>`;
+      }
+      svg.innerHTML = out;
+    })();
+
+    /* An original fanous lantern, coloured per game */
+    function lantern(glass, id) {
+      return `
+      <svg class="lantern-svg" viewBox="0 0 120 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="g-${id}" cx="50%" cy="55%" r="55%">
+            <stop offset="0%" stop-color="#fff6cf"/>
+            <stop offset="45%" stop-color="${glass}"/>
+            <stop offset="100%" stop-color="${glass}" stop-opacity="0.55"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="8" r="6" fill="none" stroke="#e9b764" stroke-width="3"/>
+        <path d="M44 34 Q60 10 76 34 Z" fill="#e9b764"/>
+        <rect x="38" y="33" width="44" height="7" rx="2" fill="#b8873a"/>
+        <path d="M34 42 H86 L96 70 L90 140 H30 L24 70 Z" fill="url(#g-${id})"/>
+        <path d="M60 42 V140 M42 42 L36 140 M78 42 L84 140 M24 70 H96" stroke="#b8873a" stroke-width="2.5" fill="none"/>
+        <path d="M34 42 H86 L96 70 L90 140 H30 L24 70 Z" fill="none" stroke="#e9b764" stroke-width="3.5" stroke-linejoin="round"/>
+        <g class="flame" opacity="0.85">
+          <ellipse cx="60" cy="104" rx="9" ry="15" fill="#fff3c4"/>
+          <ellipse cx="60" cy="108" rx="4.5" ry="8" fill="#ffd36b"/>
+        </g>
+        <path d="M30 140 H90 L80 156 H40 Z" fill="#e9b764"/>
+        <rect x="46" y="156" width="28" height="6" rx="2" fill="#b8873a"/>
+        <path d="M60 162 V184" stroke="#e9b764" stroke-width="2.5"/>
+        <circle cx="60" cy="188" r="4" fill="#e9b764"/>
+      </svg>`;
+    }
+
+    /* ---------- Hub ---------- */
+    function renderHub() {
+      document.body.classList.remove('in-game');
+      const pat = (line, sz) => `<svg class="pat" aria-hidden="true"><defs><pattern id="hp${sz}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse"><g fill="none" stroke="${line}" stroke-opacity=".5" stroke-width="1.1"><rect x="${sz*.2}" y="${sz*.2}" width="${sz*.6}" height="${sz*.6}"/><rect x="${sz*.2}" y="${sz*.2}" width="${sz*.6}" height="${sz*.6}" transform="rotate(45 ${sz/2} ${sz/2})"/><circle cx="${sz/2}" cy="${sz/2}" r="${sz*.09}"/><path d="M0 0L${sz*.2} ${sz*.2}M${sz} 0L${sz*.8} ${sz*.2}M0 ${sz}L${sz*.2} ${sz*.8}M${sz} ${sz}L${sz*.8} ${sz*.8}"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#hp${sz})"/></svg>`;
+      view.innerHTML = `
+        <a class="home-link" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>Home</a>
+        <header class="hub-top">
+          <h1>Play together</h1>
+          <p>For after iftar. Pass one phone around. Every answer shows where it comes from.</p>
+        </header>
+        <section class="games">
+          <button class="game" style="background:#12464a" onclick="light(this, startWho)" aria-label="Play Guess Who">
+            ${pat('#9be0d3', 64)}
+            <span class="tag">Pencil and paper</span>
+            <h2>Guess Who</h2>
+            <p>Prophets, Companions and the women of the Quran. Clues go from hard to easy, and the sooner you guess, the more you score.</p>
+            <span class="go">Play</span>
+          </button>
+          <button class="game" style="background:#4a1d2a" onclick="light(this, startBoard)" aria-label="Play ${BOARD_NAME}">
+            ${pat('#f2b99c', 48)}
+            <span class="tag">Two teams</span>
+            <h2>${BOARD_NAME}</h2>
+            <p>Sixteen questions in four categories. Pick a tile, answer, pass the phone.</p>
+            <span class="go">Play</span>
+          </button>
+        </section>
+        <p class="hub-foot">Questions come from the Quran and authentic hadith.</p>`;
+      window.scrollTo(0, 0);
+    }
+
+    /* the one orchestrated moment: the lantern lights, then the game opens */
+    function light(btn, go) {
+      btn.classList.add('lit');
+      setTimeout(go, reduced ? 0 : 450);
+    }
+
+    new MutationObserver(() => document.body.classList.toggle('in-game', !!view.querySelector('.stage'))).observe(view, { childList: true });
+    const backBtn = () => `<button class="back" onclick="renderHub()">‹ Back to games</button>`;
+
+    /* ---------- Guess Who (clue round, scores on paper) ---------- */
+    const QUESTIONS_PER_GAME = 10;
+    const LEVELS = [
+      { name: 'Hard', pts: 3 },
+      { name: 'Medium', pts: 2 },
+      { name: 'Easy', pts: 1 }
+    ];
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+    let wOrder = [], wPos = 0, level = 0, wSet = null;
+
+    function pickSet(fig, idx) {
+      const key = 'thameen-whoami-' + idx;
+      const i = ((store.get(key) ?? -1) + 1) % fig.sets.length;
+      store.set(key, i);
+      return fig.sets[i];
+    }
+
+    function startWho() {
+      Thameen.markPart('play');
+      wOrder = shuffle(WHO_AM_I.map((_, i) => i)).slice(0, QUESTIONS_PER_GAME);
+      wPos = 0;
+      renderIntro();
+    }
+
+    function renderIntro() {
+      view.innerHTML = `<div class="stage">${backBtn()}
+        <div class="sheet">
+          <div class="sheet-title">Guess Who</div>
+          <div class="sheet-sub" style="margin-bottom:18px">How to play</div>
+          <ol class="howto">
+            <li>Everyone playing writes their name on a piece of paper.</li>
+            <li>Choose one person to be the quizmaster. They read the clues aloud, starting with the hardest.</li>
+            <li>Be the first to call out the correct answer to earn points:
+              <ul class="pts">
+                <li>Hard clue: 3 points</li>
+                <li>Medium clue: 2 points</li>
+                <li>Easy clue: 1 point</li>
+              </ul>
+            </li>
+            <li>Keep track of everyone's scores. The player with the most points wins!</li>
+          </ol>
+          <p class="ready">Ready? Let's play!</p>
+          <div class="actions"><span></span><button class="btn teal" onclick="newQuestion()">Start</button></div>
+        </div></div>`;
+    }
+
+    function newQuestion() {
+      const idx = wOrder[wPos];
+      wSet = pickSet(WHO_AM_I[idx], idx);
+      /* a figure with fewer than three clues starts at Medium or Easy */
+      wSet = Array(LEVELS.length - wSet.length).fill(null).concat(wSet);
+      level = wSet.findIndex(c => c);
+      renderClue();
+    }
+
+    function wHeader() {
+      return `<div class="sheet-top">
+          <div>
+            <div class="sheet-title">Guess Who</div>
+            <div class="sheet-sub">Question ${wPos + 1} of ${wOrder.length}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderClue() {
+      const L = LEVELS[level];
+      const last = level === LEVELS.length - 1;
+      const earlier = wSet.slice(0, level).map((c, i) =>
+        c ? `<p><span>${LEVELS[i].name}</span>${esc(c.clue)}</p>` : '').join('');
+      view.innerHTML = `<div class="stage">${backBtn()}
+        <div class="sheet">
+          ${wHeader()}
+          ${earlier ? `<div class="earlier">${earlier}</div>` : ''}
+          <div class="level lv${level}">${L.name} clue, ${L.pts} point${L.pts > 1 ? 's' : ''}</div>
+          <div class="big-clue">${esc(wSet[level].clue)}</div>
+          <div class="buzz-row">
+            ${last
+              ? `<button class="btn teal" onclick="showAnswer()">Show answer</button><span></span>`
+              : `<button class="btn teal" onclick="level++;renderClue()">Next clue</button>
+                 <button class="btn ghost" onclick="showAnswer()">Show answer</button>`}
+          </div>
+        </div></div>`;
+    }
+
+    function showAnswer() {
+      const fig = WHO_AM_I[wOrder[wPos]];
+      const shownClues = wSet.slice(0, level + 1);
+      const lastQ = wPos + 1 >= wOrder.length;
+      const L = LEVELS[level];
+      view.innerHTML = `<div class="stage">${backBtn()}
+        <div class="sheet">
+          ${wHeader()}
+          <div class="reveal">
+            <div class="label">The answer</div>
+            <div class="ans">${esc(fig.answer)}</div>
+            ${fig.related ? `<span class="related">Related Name: ${esc(fig.related)}</span>` : ''}
+          </div>
+          <p class="hint">Got it on the ${L.name.toLowerCase()} clue? Write down <strong>${L.pts} point${L.pts > 1 ? 's' : ''}</strong>.</p>
+          <details class="sources">
+            <summary>Where's this from?</summary>
+            ${shownClues.map((c, i) => c ? `<p><strong>${LEVELS[i].name}:</strong> ${esc(c.source)}</p>` : '').join('')}
+          </details>
+          <div class="actions"><span></span>
+            <button class="btn teal" onclick="${lastQ ? 'renderWhoEnd()' : 'wPos++;newQuestion()'}">${lastQ ? 'Finish' : 'Next question'}</button>
+          </div>
+        </div></div>`;
+    }
+
+    function renderWhoEnd() {
+      view.innerHTML = `<div class="stage">${backBtn()}
+        <div class="sheet done">
+          <div class="sheet-title">That's all ${wOrder.length}</div>
+          <p class="sheet-sub" style="margin-top:10px">Add up the scores on your paper. Whoever has the most wins.</p>
+          <div class="actions" style="justify-content:center"><button class="btn teal" onclick="startWho()">Play again</button></div>
+        </div></div>`;
+    }
+
+    /* ---------- Family Board ---------- */
+    const BOARD_NAME = 'Family Board';
+    let used = new Set(), scores = [0, 0], current = null, turn = 0, bumped = -1;
+
+    function startBoard() {
+      Thameen.markPart('play'); used = new Set(); scores = [0, 0]; turn = 0; bumped = -1; renderBoardIntro(); }
+
+    function renderBoardIntro() {
+      view.innerHTML = `<div class="stage">${backBtn()}
+        <div class="sheet">
+          <div class="sheet-title">${BOARD_NAME}</div>
+          <div class="sheet-sub" style="margin-bottom:18px">How to play</div>
+          <ol class="howto">
+            <li>Split into two teams: Team 1 and Team 2.</li>
+            <li>Team 1 goes first. Pick a category and a points value from the board.</li>
+            <li>Read the question aloud. The team answers together.</li>
+            <li>Tap Show answer to check. If they got it right, tap Yes and the points are added to their score.</li>
+            <li>Then it's Team 2's turn. Keep taking turns until the board is empty.</li>
+            <li>The team with the most points wins!</li>
+          </ol>
+          <p class="ready">Ready? Let's play!</p>
+          <div class="actions"><span></span><button class="btn rose" onclick="renderBoard()">Start</button></div>
+        </div></div>`;
+    }
+
+    const teamName = t => `Team ${t + 1}`;
+    function teamsBar() {
+      const box = t => `<div class="team t${t + 1} ${turn === t ? 'active' : ''}">
+          <span class="tn">${teamName(t)}${turn === t ? '<span class="turn">Your turn</span>' : ''}</span>
+          <span class="ts ${bumped === t ? 'bump' : ''}">${scores[t]}</span>
+        </div>`;
+      return `<div class="teams">${box(0)}${box(1)}</div>`;
+    }
+
+    function renderBoard() {
+      const all = BOARD.reduce((n, c) => n + c.questions.length, 0);
+      if (used.size >= all) {
+        const w = scores[0] === scores[1] ? "It's a draw" : (scores[0] > scores[1] ? 'Team 1 wins' : 'Team 2 wins');
+        view.innerHTML = `<div class="stage">${backBtn()}
+          <div class="sheet done">
+            <div class="sheet-title">${w}</div>
+            <div class="big" style="color:var(--rose-deep)">${Math.max(...scores)}</div>
+            <p class="sheet-sub">Team 1 scored ${scores[0]}, Team 2 scored ${scores[1]}</p>
+            <div class="actions" style="justify-content:center"><button class="btn rose" onclick="startBoard()">Play again</button></div>
+          </div></div>`;
+        return;
+      }
+      let cells = BOARD.map(c => `<div class="cat">${esc(c.category)}</div>`).join('');
+      for (let r = 0; r < 4; r++) {
+        cells += BOARD.map((c, ci) => {
+          const id = ci + '-' + r, q = c.questions[r];
+          return `<button class="tile ${used.has(id) ? 'used' : ''}" aria-label="${esc(c.category)}, ${q.points} points" onclick="openQ(${ci},${r})">${q.points}</button>`;
+        }).join('');
+      }
+      view.innerHTML = `<div class="stage">${backBtn()}
+        <div class="sheet">
+          <div class="sheet-top">
+            <div>
+              <div class="sheet-title">${BOARD_NAME}</div>
+              <div class="sheet-sub">${teamName(turn)}, pick a tile and read it aloud</div>
+            </div>
+            <div class="medal rose" aria-label="Questions left">${all - used.size}</div>
+          </div>
+          ${teamsBar()}
+          <div class="board">${cells}</div>
+        </div></div>`;
+    }
+
+    function openQ(ci, r, revealed = false) {
+      current = { ci, r };
+      const c = BOARD[ci], q = c.questions[r];
+      view.innerHTML = `<div class="stage">
+        <button class="back" onclick="renderBoard()">‹ Back to the board</button>
+        <div class="sheet">
+          ${teamsBar()}
+          <div class="q-meta">${teamName(turn)} is answering: ${esc(c.category)}, for ${q.points} points</div>
+          <div class="q-text">${esc(q.q)}</div>
+          ${revealed ? `
+            <div class="reveal" style="background:rgba(232,111,138,0.1)">
+              <div class="label">Answer</div>
+              <div class="ans" style="color:var(--rose-deep)">${esc(q.a)}</div>
+              <div class="src">${esc(q.source)}</div>
+            </div>
+            <p class="hint">Did ${teamName(turn)} get it right?</p>
+            <div class="award">
+              <button class="btn ${turn === 0 ? 'teal' : 'rose'}" onclick="award(true)">Yes, add ${q.points}</button>
+              <button class="btn ghost" onclick="award(false)">No</button>
+            </div>` : `
+            <div class="actions"><span></span><button class="btn rose" onclick="openQ(${ci},${r},true)">Show answer</button></div>`}
+        </div></div>`;
+    }
+
+    function award(correct) {
+      const { ci, r } = current;
+      if (correct) { scores[turn] += BOARD[ci].questions[r].points; bumped = turn; } else { bumped = -1; }
+      used.add(ci + '-' + r);
+      turn = 1 - turn;
+      renderBoard();
+      bumped = -1;
+    }
+
+    renderHub();
+  </script>
+</body>
+</html>

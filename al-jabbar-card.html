@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-sky="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1434">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thameen">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <title>Al-Jabbar - Thameen</title>
+  <meta name="claude:search" content="A Name of Allah card from Thameen, a calm Ramadan companion whose sky follows the time of day.">
+
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --card-bg: rgba(18, 26, 44, 0.85);
+      --accent-gold: #e5b869;
+      --accent-gold-light: #fbe2a7;
+      --text-main: #f0f4fc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(229, 184, 105, 0.2);
+      --badge-bg: rgba(229, 184, 105, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: #3b2156; }
+    body {
+      background: radial-gradient(120% 60% at 50% 115%, rgba(242,166,90,0.45) 0%, rgba(242,166,90,0.1) 35%, transparent 60%), linear-gradient(180deg, #120e2e 0%, #1c1640 35%, #3b2156 100%);
+      background-attachment: fixed;
+      padding-top: 70px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(229, 184, 105, 0.15) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(40px);
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 20px 28px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5),
+                  0 0 0 1px rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      animation: sweepGlow 4s linear infinite;
+    }
+
+    @keyframes sweepGlow { 0% { left: -100%; } 50%, 100% { left: 100%; } }
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatArabic {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Progress bar (story style) */
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+    .progress span {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(229, 184, 105, 0.18);
+      transition: background 0.3s ease;
+    }
+    .progress span.done { background: var(--accent-gold); }
+
+    /* Slides */
+    .slides { position: relative; flex: 1; }
+    .slide { display: none; }
+    .slide.active { display: block; animation: fadeIn 0.45s ease both; }
+
+    /* Tap zones: left = back, right = next */
+    .tap-zone {
+      position: absolute;
+      top: 40px;
+      bottom: 64px;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .tap-zone.back { left: 0; width: 30%; }
+    .tap-zone.next { right: 0; width: 70%; }
+    .tap-zone:focus-visible { outline: 1px dashed var(--accent-gold); }
+
+    /* Header */
+    .header { text-align: center; margin: 12px 0 24px; }
+    .arabic-name {
+      font-family: 'Amiri', serif;
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      line-height: 1.2;
+      margin-bottom: 6px;
+      text-shadow: 0 0 20px rgba(229, 184, 105, 0.3);
+      animation: floatArabic 5s ease-in-out infinite;
+    }
+    .transliteration {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent-gold);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .slide-heading {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .description-text {
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .description-text + .description-text { margin-top: 12px; }
+    .dua-card + .description-text { margin-top: 4px; }
+    .dua-label a { color: inherit; position: relative; z-index: 3; }
+    .description-text strong { color: var(--accent-gold-light); }
+    .muted { color: var(--text-muted); }
+
+    .source {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .source a {
+      color: inherit;
+      text-decoration: underline;
+      position: relative;
+      z-index: 3;
+    }
+
+    .sub-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+      margin: 22px 0 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(229, 184, 105, 0.12);
+    }
+
+    /* Ayah / dua boxes */
+    .dua-card {
+      background: rgba(10, 15, 29, 0.6);
+      border: 1px solid rgba(229, 184, 105, 0.15);
+      border-radius: 14px;
+      padding: 14px 16px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .dua-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+    .dua-arabic {
+      font-family: 'Amiri', serif;
+      color: var(--accent-gold-light);
+      font-size: 22px;
+      text-align: right;
+      direction: rtl;
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .dua-translation {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .dua-english {
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .copy-btn, .link-btn, .nav-btn {
+      background: var(--badge-bg);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      font-family: inherit;
+      text-decoration: none;
+      position: relative;
+      z-index: 3;
+    }
+    .copy-btn { margin-top: 10px; }
+    .copy-btn:hover, .link-btn:hover, .nav-btn:hover {
+      background: var(--accent-gold);
+      color: var(--bg-dark);
+      border-color: var(--accent-gold);
+    }
+
+    .link-btn { font-size: 13px; padding: 10px 14px; }
+
+    /* Footer nav */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      position: relative;
+      z-index: 3;
+    }
+    .tap-hint { font-size: 11.5px; color: var(--text-muted); }
+    .nav-btn[disabled] { opacity: 0.35; cursor: default; pointer-events: none; }
+
+    .home-link { position: fixed; top: 14px; left: 16px; z-index: 50; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(18,26,44,.7); color: #fbf3e2; font: 600 14px 'Plus Jakarta Sans', sans-serif; text-decoration: none; box-shadow: 0 0 0 1px rgba(233,183,100,.3); }
+    .home-link:hover { box-shadow: 0 0 0 1px #e9b764; }
+
+  </style>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="card.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <a class="home-link" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>Home</a>
+
+  <div class="card" id="card">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <div class="slides">
+      <button class="tap-zone back" aria-label="Previous" onclick="go(-1)"></button>
+      <button class="tap-zone next" aria-label="Next" onclick="go(1)"></button>
+
+      <!-- 1. The Name, meaning and ayah -->
+      <section class="slide active">
+        <div class="header">
+          <div class="arabic-name">الْجَبَّارُ</div>
+          <div class="transliteration">Al-Jabbar</div>
+          <div class="subtitle">The Compeller, the Mender</div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Meaning</div>
+          <p class="description-text">
+            The One who Compels, the Mender, The One who Fixes our brokenness.
+          </p>
+          <p class="description-text">
+            The Arabic word for a splint, jabīra, comes from the same root as Al-Jabbār. A splint holds a broken bone so it heals straight. In the same way, Al-Jabbār restores what is broken, and gives back what was lost or something better.
+          </p>
+          <p class="description-text">
+            Scholars also give a third meaning: <strong>the Most High</strong>, above all His creation, and yet close to them, hearing what they say and seeing what they do.
+          </p>
+          <p class="source"><a href="https://qaf.ai/passages/52238720-e9a2-5805-8ef6-be8279d6aaa1" target="_blank" rel="noopener">Ibn ʿUthaymīn, Majmūʿ Fatāwā 6/175</a> · Ibn al-Qayyim, al-Nūniyya</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title">In the Quran</div>
+          <div class="dua-card">
+            <div class="dua-arabic">هُوَ اللَّهُ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ</div>
+            <div class="dua-translation">“He is Allah—there is no god except Him: the King, the Most Holy, the All-Perfect, the Source of Serenity, the Watcher ˹of all˺, the Almighty, the Supreme in Might, the Majestic. Glorified is Allah far above what they associate with Him ˹in worship˺!”</div>
+            <div class="dua-label" style="margin:8px 0 0">Al-Hashr 59:23</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Quran and Sunnah -->
+      <section class="slide">
+        <div class="section-title">In the Quran &amp; Sunnah</div>
+        <div class="dua-card">
+          <div class="dua-label">Al-Hijr 15:97–98</div>
+          <p class="dua-english">Allah knows when people's words weigh on your heart: “So glorify the praises of your Lord and be one of those who ˹always˺ pray” (Al-Hijr 15:98).</p>
+        </div>
+        <!-- PENDING: Hudhayfa hadith "Whenever something troubled the Prophet ﷺ he would turn to prayer" (Abu Dawud 1319). Graded hasan by Ibn Hajar and al-Albani, weak by others. Add once the grading rule is decided. -->
+      </section>
+
+      <!-- 3. Living by this name -->
+      <section class="slide">
+        <div class="section-title">Living by this name</div>
+
+        <h3 class="sub-heading" style="border-top:none; padding-top:0; margin-top:4px">Bring your brokenness to Him</h3>
+        <p class="description-text">His mending is close to every heart that turns to Him in need.</p>
+
+        <h3 class="sub-heading">The breaking can itself be mercy</h3>
+        <p class="description-text">He humbles His servant through a sin and mends him with repentance, or through hardship and mends him with relief. He knows what is good for you better than you do.</p>
+        <p class="source"><a href="https://qaf.ai/passages/97029a93-7463-5e05-abfa-c86c01fc0d11" target="_blank" rel="noopener">Ibn al-Qayyim, Miftāḥ Dār al-Saʿāda 1/65</a></p>
+
+        <h3 class="sub-heading">Never act like a tyrant over others</h3>
+        <p class="description-text">Jabbār is praise for Allah alone. In people, it means oppression. Guard yourself against "breaking" others, especially those weaker than you.</p>
+
+        <!-- PENDING (hidden for the demo): "Be a mender for others" heading, waiting for body text -->
+      </section>
+
+      <!-- 4. Dua -->
+      <section class="slide">
+        <div class="section-title">Make it your dua</div>
+        <!-- PENDING: Sunnah dua "wajburni" (Tirmidhi 284), depends on the grading rule -->
+        <div class="dua-card">
+          <div class="dua-label">Reflection-dua by Thameen</div>
+          <!-- PENDING: opening line of this dua -->
+          <p class="dua-english">
+            Set right the fractures in our ummah, and make every wound a doorway back to You. When You allow us to break let it only be to rebuild us stronger, and when You heal us, let the healing bring us nearer to You.
+          </p>
+          <button class="copy-btn" onclick="copyText('reflection', this)">Copy</button>
+        </div>
+      </section>
+
+      <!-- 5. Learn more -->
+      <section class="slide">
+        <div class="section-title">Learn more</div>
+        <h2 class="slide-heading">Al-Jabbār</h2>
+        <p class="description-text muted">Ali Hammuda</p>
+        <p style="margin-top:18px">
+          <a class="link-btn" href="https://www.youtube.com/watch?v=r_ZaUThd9A0" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+        </p>
+      
+        <p class="description-text muted" style="margin-top:22px;font-size:13px">Quran translations: <em>The Clear Quran</em>, Dr. Mustafa Khattab.</p>
+      </section>
+    </div>
+
+    <div class="card-footer">
+      <button class="nav-btn" id="backBtn" onclick="go(-1)">‹ Back</button>
+      <span class="tap-hint" id="hint">Tap to continue</span>
+      <button class="nav-btn" id="nextBtn" onclick="go(1)">Next ›</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    slides.forEach(() => progress.appendChild(document.createElement('span')));
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      progress.querySelectorAll('span').forEach((p, i) => p.classList.toggle('done', i <= current));
+      document.getElementById('backBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === slides.length - 1;
+      document.getElementById('hint').textContent =
+        current === slides.length - 1 ? 'The end' : 'Tap to continue';
+      if (current === slides.length - 1 && window.Thameen) Thameen.markNight();
+    }
+
+    function go(step) {
+      const next = current + step;
+      if (next < 0 || next >= slides.length) return;
+      current = next;
+      render();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+
+    const texts = {
+      reflection: "Set right the fractures in our ummah, and make every wound a doorway back to You. When You allow us to break let it only be to rebuild us stronger, and when You heal us, let the healing bring us nearer to You."
+    };
+
+    function copyText(key, btn) {
+      navigator.clipboard.writeText(texts[key]).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      });
+    }
+
+    render();
+  </script>
+
+</body>
+</html>

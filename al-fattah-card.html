@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" data-sky="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1434">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thameen">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <title>Al-Fattah - Thameen</title>
+  <meta name="claude:search" content="A Name of Allah card from Thameen, a calm Ramadan companion whose sky follows the time of day.">
+
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --card-bg: rgba(18, 26, 44, 0.85);
+      --accent-gold: #e5b869;
+      --accent-gold-light: #fbe2a7;
+      --text-main: #f0f4fc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(229, 184, 105, 0.2);
+      --badge-bg: rgba(229, 184, 105, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: #3b2156; }
+    body {
+      background: radial-gradient(120% 60% at 50% 115%, rgba(242,166,90,0.45) 0%, rgba(242,166,90,0.1) 35%, transparent 60%), linear-gradient(180deg, #120e2e 0%, #1c1640 35%, #3b2156 100%);
+      background-attachment: fixed;
+      padding-top: 70px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(229, 184, 105, 0.15) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(40px);
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 20px 28px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5),
+                  0 0 0 1px rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      animation: sweepGlow 4s linear infinite;
+    }
+
+    @keyframes sweepGlow { 0% { left: -100%; } 50%, 100% { left: 100%; } }
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatArabic {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Progress bar (story style) */
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+    .progress span {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(229, 184, 105, 0.18);
+      transition: background 0.3s ease;
+    }
+    .progress span.done { background: var(--accent-gold); }
+
+    /* Slides */
+    .slides { position: relative; flex: 1; }
+    .slide { display: none; }
+    .slide.active { display: block; animation: fadeIn 0.45s ease both; }
+
+    /* Tap zones: left = back, right = next */
+    .tap-zone {
+      position: absolute;
+      top: 40px;
+      bottom: 64px;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .tap-zone.back { left: 0; width: 30%; }
+    .tap-zone.next { right: 0; width: 70%; }
+    .tap-zone:focus-visible { outline: 1px dashed var(--accent-gold); }
+
+    /* Header */
+    .header { text-align: center; margin: 12px 0 24px; }
+    .arabic-name {
+      font-family: 'Amiri', serif;
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      line-height: 1.2;
+      margin-bottom: 6px;
+      text-shadow: 0 0 20px rgba(229, 184, 105, 0.3);
+      animation: floatArabic 5s ease-in-out infinite;
+    }
+    .transliteration {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent-gold);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .slide-heading {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .description-text {
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .description-text + .description-text { margin-top: 12px; }
+    .dua-card + .description-text { margin-top: 4px; }
+    .dua-label a { color: inherit; position: relative; z-index: 3; }
+    .description-text strong { color: var(--accent-gold-light); }
+    .muted { color: var(--text-muted); }
+
+    .source {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .source a {
+      color: inherit;
+      text-decoration: underline;
+      position: relative;
+      z-index: 3;
+    }
+
+    .sub-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+      margin: 22px 0 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(229, 184, 105, 0.12);
+    }
+
+    /* Ayah / dua boxes */
+    .dua-card {
+      background: rgba(10, 15, 29, 0.6);
+      border: 1px solid rgba(229, 184, 105, 0.15);
+      border-radius: 14px;
+      padding: 14px 16px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .dua-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+    .dua-arabic {
+      font-family: 'Amiri', serif;
+      color: var(--accent-gold-light);
+      font-size: 22px;
+      text-align: right;
+      direction: rtl;
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .dua-translation {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .dua-english {
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .copy-btn, .link-btn, .nav-btn {
+      background: var(--badge-bg);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      font-family: inherit;
+      text-decoration: none;
+      position: relative;
+      z-index: 3;
+    }
+    .copy-btn { margin-top: 10px; }
+    .copy-btn:hover, .link-btn:hover, .nav-btn:hover {
+      background: var(--accent-gold);
+      color: var(--bg-dark);
+      border-color: var(--accent-gold);
+    }
+
+    .link-btn { font-size: 13px; padding: 10px 14px; }
+
+    /* Footer nav */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      position: relative;
+      z-index: 3;
+    }
+    .tap-hint { font-size: 11.5px; color: var(--text-muted); }
+    .nav-btn[disabled] { opacity: 0.35; cursor: default; pointer-events: none; }
+
+    .home-link { position: fixed; top: 14px; left: 16px; z-index: 50; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(18,26,44,.7); color: #fbf3e2; font: 600 14px 'Plus Jakarta Sans', sans-serif; text-decoration: none; box-shadow: 0 0 0 1px rgba(233,183,100,.3); }
+    .home-link:hover { box-shadow: 0 0 0 1px #e9b764; }
+
+  </style>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="card.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <a class="home-link" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>Home</a>
+
+  <div class="card" id="card">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <div class="slides">
+      <button class="tap-zone back" aria-label="Previous" onclick="go(-1)"></button>
+      <button class="tap-zone next" aria-label="Next" onclick="go(1)"></button>
+
+      <!-- 1. The Name, meaning and ayah -->
+      <section class="slide active">
+        <div class="header">
+          <div class="arabic-name">الْفَتَّاحُ</div>
+          <div class="transliteration">Al-Fattah</div>
+          <div class="subtitle">The Opener</div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Meaning</div>
+          <p class="description-text">
+            The Opener, He is the one who unlocks our hearts, unlocks our minds and unlocks opportunities.
+          </p>
+          <p class="description-text">
+            <strong>Al-Fattāḥ</strong> is the One who judges between His servants with truth and justice, and who opens the doors of mercy and provision for them.
+          </p>
+          <p class="source"><a href="https://qaf.ai/passages/d5ea6591-b487-541a-a146-95e2e718344e" target="_blank" rel="noopener">Mawsūʿat Fiqh al-Qulūb 1/179</a></p>
+          <p class="description-text" style="margin-top:14px">
+            "He opens the hearts of the sincere to knowing Him, loving Him and turning back to Him."
+          </p>
+          <p class="source"><a href="https://qaf.ai/passages/ac688b4f-7779-54c9-bac1-c9527cd8fd52" target="_blank" rel="noopener">al-Saʿdī, Tafsīr Asmāʾ Allāh al-Ḥusnā 1/220</a></p>
+          <p class="description-text" style="margin-top:14px">
+            Ibn al-Qayyim says He opens in two ways: through His <strong>law</strong>, which shows the way, and through His <strong>decree</strong>, which opens what was closed, out of both justice and kindness
+          </p>
+          <p class="source">Ibn al-Qayyim, al-Nūniyya · <a href="https://qaf.ai/passages/c33fab6c-24b1-532f-8f65-2341ef5bafa7" target="_blank" rel="noopener">Ṣifāt Allāh, al-Saqqāf 1/269</a></p>
+        </div>
+
+        <div class="section">
+          <div class="section-title">In the Quran</div>
+          <div class="dua-card">
+            <div class="dua-arabic">قُلْ يَجْمَعُ بَيْنَنَا رَبُّنَا ثُمَّ يَفْتَحُ بَيْنَنَا بِالْحَقِّ وَهُوَ الْفَتَّاحُ الْعَلِيمُ</div>
+            <div class="dua-translation">Say, “Our Lord will gather us together, then He will judge between us with the truth. For He is the All-Knowing Judge.”</div>
+            <div class="dua-label" style="margin:8px 0 0">Saba 34:26</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Quran and Sunnah -->
+      <section class="slide">
+        <div class="section-title">In the Quran &amp; Sunnah</div>
+
+        <div class="dua-card">
+          <div class="dua-label">Fatir 35:2</div>
+          <div class="dua-translation">“Whatever mercy Allah opens up for people, none can withhold it. And whatever He withholds, none but Him can release it. For He is the Almighty, All-Wise.”</div>
+        </div>
+
+        <div class="dua-card">
+          <div class="dua-label">Az-Zumar 39:63</div>
+          <div class="dua-translation">"To Him belong the keys of the heavens and the earth."</div>
+        </div>
+
+        <div class="dua-card">
+          <div class="dua-label">Surah Al Fath 48:1</div>
+          <div class="dua-translation">Indeed, We have granted you a clear triumph ˹O Prophet˺</div>
+        </div>
+
+        <div class="dua-card">
+          <div class="dua-label">The Prophet ﷺ said after every prayer</div>
+          <div class="dua-english" style="font-weight:600">"...O Allah, no one can withhold what You give, and no one can give what You withhold. A person's wealth and status are of no use to them against You."</div>
+          <div class="dua-label" style="margin:8px 0 0">Sahih al-Bukhari 844 · Sahih Muslim 593</div>
+        </div>
+      </section>
+
+      <!-- 3. When a door stays shut -->
+      <section class="slide">
+        <div class="section-title">When a door stays shut</div>
+        <h2 class="slide-heading">Al-Fattāḥ opens with full knowledge of everything</h2>
+        <p class="description-text">
+          past, present, future, and even what never happened. So when a door seems to stay shut, it's because He knows what we don't. Out of His wisdom and mercy, He gives the opening that is best for you, even if it doesn't feel like one at the time. Yusuf (AS) being found by a caravan and sold to a governor in Egypt didn't look like an opening, yet it was one.
+        </p>
+        <p class="source">Paraphrased from Jinan Yousuf's book</p>
+      </section>
+
+      <!-- 4. The story of Yusuf -->
+      <section class="slide">
+        <div class="section-title">The story of Yusuf (AS)</div>
+        <p class="description-text">
+          When Yusuf (AS) was sold into Egypt, no one would have called it an opening. Yet Allah was establishing him in the land (Yusuf 12:21). Ibn Kathir explains: "When He wills something, He arranges for it causes and circumstances that His servants could never have worked out." Years later, after the well, slavery and prison, Yusuf looked back and said: <strong>"My Lord is subtle in bringing about what He wills."</strong> (12:100)
+        </p>
+        <p class="source"><a href="https://qaf.ai/passages/2b61396b-2907-5d48-b2fd-017e29f7fce2" target="_blank" rel="noopener">Ibn Kathir, al-Bidāya wa al-Nihāya 1/202</a> · <a href="https://qaf.ai/passages/fe34f6ab-3c52-5464-94c7-a15d48b802cd" target="_blank" rel="noopener">Tafsīr Ibn Kathīr 4/500</a></p>
+
+        <div class="dua-card" style="margin-top:16px">
+          <div class="dua-label">Surah Yusuf 12:21</div>
+          <div class="dua-translation">The man from Egypt who bought him said to his wife, "Take good care of him, perhaps he may be useful to us or we may adopt him as a son." This is how We established Joseph in the land, so that We might teach him the interpretation of dreams. Allah's Will always prevails, but most people do not know</div>
+        </div>
+
+        <div class="dua-card">
+          <div class="dua-label">Surah Yusuf 12:100</div>
+          <div class="dua-translation">"…My Lord has made it come true. He was truly kind to me when He freed me from prison, and brought you all from the desert after Satan had ignited rivalry between me and my siblings. Indeed my Lord is subtle in fulfilling what He wills. Surely He ˹alone˺ is the All-Knowing, All-Wise."</div>
+        </div>
+
+        <div class="dua-card">
+          <div class="dua-label">Ibn Kathir on 12:100</div>
+          <p class="dua-english">"That is: when He wills something, He prepares its causes and makes them easy, in ways His servants could never find. He decrees them and smooths their path through His subtle workings and His immense power."</p>
+          <div class="dua-label" style="margin:8px 0 0"><a href="https://qaf.ai/passages/0f4c22dc-8d71-5b91-b84a-f215c86810b0" target="_blank" rel="noopener">al-Bidāya wa al-Nihāya 1/218</a> · <a href="https://qaf.ai/passages/dbafbbdb-7505-5b75-b256-b1fd6bc50b73" target="_blank" rel="noopener">Tafsīr Ibn Kathīr 4/412</a></div>
+        </div>
+      </section>
+
+      <!-- 5. Living by this name -->
+      <section class="slide">
+        <div class="section-title">Living by this name</div>
+
+        <h3 class="sub-heading" style="border-top:none; padding-top:0; margin-top:4px">Knock on His door first</h3>
+        <p class="description-text">No created being holds benefit or harm, giving or withholding. Allah alone owns all of it</p>
+
+        <h3 class="sub-heading">When you're wronged, let Him judge</h3>
+        <p class="description-text">He is the Just Judge who knows the truth of every situation</p>
+
+        <h3 class="sub-heading">Ask for an open heart, not only open doors</h3>
+        <p class="description-text">He opens the hearts of sincere people so they can know Him, love Him and turn back to Him</p>
+        <p class="source"><a href="https://qaf.ai/passages/ac688b4f-7779-54c9-bac1-c9527cd8fd52" target="_blank" rel="noopener">al-Saʿdī, Tafsīr Asmāʾ Allāh al-Ḥusnā 1/220</a></p>
+
+        <h3 class="sub-heading">Be an opener for others</h3>
+        <p class="description-text">Our share of this name is to help settle disputes, stand up for those who are wronged, and make hard things easier for people</p>
+      </section>
+
+      <!-- 6. Dua -->
+      <section class="slide">
+        <div class="section-title">Make it your dua</div>
+
+        <div class="dua-card">
+          <div class="dua-label">From the Sunnah · Sahih Muslim 713</div>
+          <div class="dua-arabic">اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ</div>
+          <div class="dua-translation">"O Allah, open for me the doors of Your mercy."</div>
+          <button class="copy-btn" onclick="copyText('sunnah', this)">Copy</button>
+        </div>
+
+        <div class="dua-card">
+          <div class="dua-label">Reflection-dua by Thameen</div>
+          <p class="dua-english">
+            Ya Fattaah, Open doors I cannot find and hearts that I cannot reach. Open paths to good where I only see walls, and open my chest to trust whatever You've decreed. Let every opening You grant me lead me back to You.
+          </p>
+          <button class="copy-btn" onclick="copyText('reflection', this)">Copy</button>
+        </div>
+      </section>
+      <!-- 7. Learn more -->
+      <section class="slide">
+        <div class="section-title">Learn more</div>
+        <h2 class="slide-heading">Al-Fattāḥ</h2>
+        <p class="description-text muted">
+          AlMaghrib Institute
+        </p>
+        <p style="margin-top:18px">
+          <a class="link-btn" href="https://www.youtube.com/watch?v=uhYlRS3F2Uc" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+        </p>
+      
+        <p class="description-text muted" style="margin-top:22px;font-size:13px">Quran translations: <em>The Clear Quran</em>, Dr. Mustafa Khattab.</p>
+      </section>
+    </div>
+
+    <div class="card-footer">
+      <button class="nav-btn" id="backBtn" onclick="go(-1)">‹ Back</button>
+      <span class="tap-hint" id="hint">Tap to continue</span>
+      <button class="nav-btn" id="nextBtn" onclick="go(1)">Next ›</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    slides.forEach(() => progress.appendChild(document.createElement('span')));
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      progress.querySelectorAll('span').forEach((p, i) => p.classList.toggle('done', i <= current));
+      document.getElementById('backBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === slides.length - 1;
+      document.getElementById('hint').textContent =
+        current === slides.length - 1 ? 'The end' : 'Tap to continue';
+      if (current === slides.length - 1 && window.Thameen) Thameen.markNight();
+    }
+
+    function go(step) {
+      const next = current + step;
+      if (next < 0 || next >= slides.length) return;
+      current = next;
+      render();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+
+    const texts = {
+      sunnah: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ (Sahih Muslim 713)',
+      reflection: "Ya Fattaah, Open doors I cannot find and hearts that I cannot reach. Open paths to good where I only see walls, and open my chest to trust whatever You've decreed. Let every opening You grant me lead me back to You."
+    };
+
+    function copyText(key, btn) {
+      navigator.clipboard.writeText(texts[key]).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      });
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
